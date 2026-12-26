@@ -1,17 +1,23 @@
 import { PrismaClient } from '@prisma/client';
 import env from './env';
 
-// Central factory so every Prisma client uses the same connection string.
+// One PrismaClient per server instance, shared by every module.
 //
-// The datasource URL is taken from env.DATABASE_URL, which resolves in this order
-// (see src/lib/env.ts):
-//   1. process.env.DATABASE_URL if set directly, else
-//   2. composed from DB_USER/DB_PASSWORD/DB_HOST/DB_NAME/DB_PORT (the Vercel setup).
+// Routes call createPrismaClient() at module load (50+ files). Each call used to
+// open its own connection pool, so a single serverless instance could hold
+// dozens of database connections and quickly exhaust Prisma Postgres's 45
+// direct connections. Now every call returns the same client.
 //
-// This is why the app works with individual DB_* env vars on Vercel without a
-// literal DATABASE_URL — the Prisma schema's env("DATABASE_URL") alone would not.
+// The runtime URL is the pooled one (see env.RUNTIME_DATABASE_URL): PgBouncer
+// mode and a small per-instance cap. Migrations at build time keep using the
+// direct URL (scripts/build.sh).
+const globalForPrisma = globalThis as unknown as { __lukaPrisma?: PrismaClient };
+
 export function createPrismaClient(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: env.DATABASE_URL } },
-  });
+  if (!globalForPrisma.__lukaPrisma) {
+    globalForPrisma.__lukaPrisma = new PrismaClient({
+      datasources: { db: { url: env.RUNTIME_DATABASE_URL } },
+    });
+  }
+  return globalForPrisma.__lukaPrisma;
 }

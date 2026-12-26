@@ -14,6 +14,21 @@ const resolveDatabaseUrl = (): { url: string; source: string } => {
   return { url: constructDatabaseUrl(), source: 'DB_* components / default' };
 };
 
+// URL for app queries at runtime. Prefers the integration's pooled URL
+// (pooled.db.prisma.io, PgBouncer, ~500 connections) over the direct one
+// (db.prisma.io, 45 connections shared with migrations and Studio), and caps
+// each server instance's pool. pgbouncer=true turns off prepared statements,
+// which PgBouncer's transaction mode doesn't support.
+const resolveRuntimeDatabaseUrl = (): string => {
+  const pooled = process.env.LUKA_DATABASE_URL_POOLED || process.env.DATABASE_URL_POOLED;
+  if (!pooled) return resolveDatabaseUrl().url;
+  const limit = process.env.DB_CONNECTION_LIMIT || '3';
+  const extra = [`pgbouncer=true`, `connection_limit=${limit}`]
+    .filter(p => !pooled.includes(p.split('=')[0] + '='))
+    .join('&');
+  return extra ? `${pooled}${pooled.includes('?') ? '&' : '?'}${extra}` : pooled;
+};
+
 // Legacy: compose a URL from individual DB_* components.
 const constructDatabaseUrl = () => {
   const dbUser = process.env.DB_USER;
@@ -36,7 +51,10 @@ const constructDatabaseUrl = () => {
 
 export const env = {
   // Database - integration URL, direct URL, or composed from components
+  // (Prisma CLI / migrations).
   DATABASE_URL: resolveDatabaseUrl().url,
+  // What the app itself queries through: pooled when available.
+  RUNTIME_DATABASE_URL: resolveRuntimeDatabaseUrl(),
   
   // Individual database components (for reference)
   DB_USER: process.env.DB_USER,
