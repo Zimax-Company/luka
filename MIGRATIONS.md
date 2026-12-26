@@ -78,11 +78,12 @@ npm run db:migrate:from-mysql -- --dry-run     # read + validate only
 
 ### Production cutover runbook
 
-1. **Get the Prisma Postgres URL.** In Vercel → Project → Settings →
-   Environment Variables, copy `DATABASE_URL` (the direct `postgres://` URL that
-   the Prisma Postgres integration added). If you gave the integration a custom
-   prefix, the variable is named `<PREFIX>_DATABASE_URL`: rename it, or add a
-   `DATABASE_URL` with the same value.
+1. **Get the Prisma Postgres URL.** The Vercel integration is connected with
+   the `LUKA_` prefix, so its variables are `LUKA_DATABASE_URL`,
+   `LUKA_POSTGRES_URL` and so on. They're marked Sensitive, so they can't be
+   revealed in Vercel; generate a connection string in the Prisma Console
+   instead. The app and `scripts/build.sh` prefer `LUKA_DATABASE_URL` over
+   `DATABASE_URL`.
 2. **Create the schema** in Prisma Postgres from your machine:
    `DATABASE_URL="<pg url>" npx prisma migrate deploy`
 3. **Dry run** against production MySQL (the old `DB_*` values):

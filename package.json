@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && prisma migrate deploy && next build",
-    "build:vercel": "prisma generate && prisma migrate deploy && next build",
+    "build": "sh scripts/build.sh",
+    "build:vercel": "sh scripts/build.sh",
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "prisma migrate dev",

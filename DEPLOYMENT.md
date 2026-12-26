@@ -43,8 +43,10 @@ vercel logs       # view logs
 
 Set these in the Vercel dashboard (see [ENVIRONMENT.md](./ENVIRONMENT.md)):
 
-- **`DATABASE_URL`**: set automatically when the Prisma Postgres integration is
-  connected to the project. The build uses it to run `prisma migrate deploy`.
+- **`LUKA_DATABASE_URL`**: set automatically by the Prisma Postgres integration
+  (connected with the `LUKA_` prefix). The build (`scripts/build.sh`) maps it to
+  `DATABASE_URL` for `prisma migrate deploy`, and `src/lib/env.ts` prefers it at
+  runtime.
 - **`NEXT_PUBLIC_APP_URL`** *(optional)* — your deployed URL,
   e.g. `https://<your-app>.vercel.app`.
 - `NODE_ENV` is already set by `vercel.json` — no need to add it.

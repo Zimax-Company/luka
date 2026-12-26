@@ -1,15 +1,21 @@
 // Environment configuration utility
 // This file helps manage environment variables for different environments
 
-// Function to construct DATABASE_URL from individual components
-const constructDatabaseUrl = () => {
-  // Check if DATABASE_URL is provided directly
-  if (process.env.DATABASE_URL) {
-    return process.env.DATABASE_URL;
+// On Vercel the Prisma Postgres integration is connected with the `LUKA_` prefix,
+// so its URL arrives as LUKA_DATABASE_URL. It wins over a plain DATABASE_URL
+// (which in Vercel production is still the retired MySQL one).
+const resolveDatabaseUrl = (): { url: string; source: string } => {
+  if (process.env.LUKA_DATABASE_URL) {
+    return { url: process.env.LUKA_DATABASE_URL, source: 'LUKA_DATABASE_URL' };
   }
-  
-  // Otherwise compose it from individual components (legacy setup). On Vercel the
-  // Prisma Postgres integration sets DATABASE_URL directly, so this is rarely used.
+  if (process.env.DATABASE_URL) {
+    return { url: process.env.DATABASE_URL, source: 'DATABASE_URL' };
+  }
+  return { url: constructDatabaseUrl(), source: 'DB_* components / default' };
+};
+
+// Legacy: compose a URL from individual DB_* components.
+const constructDatabaseUrl = () => {
   const dbUser = process.env.DB_USER;
   const dbPassword = process.env.DB_PASSWORD;
   const dbHost = process.env.DB_HOST;
@@ -29,8 +35,9 @@ const constructDatabaseUrl = () => {
 };
 
 export const env = {
-  // Database - construct from components or use direct URL
-  DATABASE_URL: constructDatabaseUrl(),
+  // Database - integration URL, direct URL, or composed from components
+  DATABASE_URL: resolveDatabaseUrl().url,
+  DATABASE_URL_SOURCE: resolveDatabaseUrl().source,
   
   // Individual database components (for reference)
   DB_USER: process.env.DB_USER,
