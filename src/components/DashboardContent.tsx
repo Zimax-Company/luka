@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { authFetch } from '@/lib/api';
-import { RingStat, SpokeDial, chartColor } from '@/components/ui/charts';
+import { RingStat, SpokeDial, chartColor, formatRatio } from '@/components/ui/charts';
 import { ENTRIES_CHANGED, MicIcon, SparkIcon, openAskLuka } from '@/components/AskLuka';
 import NudgeCards from '@/components/NudgeCards';
 import { useAuth } from '@/contexts/AuthContext';
@@ -425,7 +425,7 @@ export default function DashboardContent() {
                   <span className="text-2xl font-bold text-foreground tracking-tight mt-1">{formatCurrency(net)}</span>
                   {income > 0 && (
                     <span className={`text-xs font-bold mt-1 ${kept >= 0 ? 'text-income' : 'text-expense'}`}>
-                      {kept >= 0 ? '▲' : '▼'} {Math.abs(Math.round(kept * 100))}% kept
+                      {kept >= 0 ? `▲ ${formatRatio(kept)} kept` : `▼ ${formatRatio(-kept)} over income`}
                     </span>
                   )}
                 </SpokeDial>
@@ -458,8 +458,17 @@ export default function DashboardContent() {
                 )}
 
                 <div className="border border-border rounded-lg bg-card p-5 grid grid-cols-4 gap-2">
-                  <RingStat ratio={kept} label="Kept" color="var(--chart-1)" />
-                  <RingStat ratio={spent} label="Spent" color="var(--chart-2)" />
+                  {income > 0 && net < 0 ? (
+                    <RingStat ratio={-net / income} label="Overspent" color="var(--expense)" />
+                  ) : (
+                    <RingStat ratio={income > 0 ? kept : null} label="Kept" color="var(--chart-1)" />
+                  )}
+                  <RingStat
+                    ratio={income > 0 ? spent : null}
+                    label="Spent"
+                    color="var(--chart-2)"
+                    overColor="var(--expense)"
+                  />
                   <RingStat ratio={topShare} label="Top cat" color="var(--chart-3)" />
                   <RingStat
                     ratio={totalTx > 0 ? summary.statistics.expenseTransactions / totalTx : 0}

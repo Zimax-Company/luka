@@ -100,39 +100,63 @@ export function SpokeDial({
 }
 
 // Small progress ring with the percentage inside and a caps label under it.
+// A share as people read it: "45%" up to 200%, then a multiple ("2.5×",
+// "10×") so a big overspend doesn't turn into "1001%". null → "—".
+export function formatRatio(ratio: number | null | undefined): string {
+  if (ratio == null || !Number.isFinite(ratio)) return '—';
+  const r = Math.max(0, ratio);
+  if (r < 2) return `${Math.round(r * 100)}%`;
+  if (r >= 100) return '99×+';
+  return r < 10 ? `${(Math.round(r * 10) / 10).toString()}×` : `${Math.round(r)}×`;
+}
+
+// Progress ring with the share inside. Past 100% the ring closes and switches
+// to `overColor` (e.g. spending more than came in). `ratio: null` means there's
+// nothing to compare against and shows an empty ring with "—".
 export function RingStat({
   ratio,
   label,
   color,
+  overColor,
   size = 64,
 }: {
-  ratio: number;
+  ratio: number | null;
   label: string;
   color: string;
+  overColor?: string;
   size?: number;
 }) {
   const stroke = 5;
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
-  const clamped = Number.isFinite(ratio) ? Math.max(0, Math.min(1, ratio)) : 0;
-  const pct = Number.isFinite(ratio) ? Math.round(ratio * 100) : 0;
+  const valid = ratio != null && Number.isFinite(ratio);
+  const clamped = valid ? Math.max(0, Math.min(1, ratio)) : 0;
+  const over = valid && ratio > 1 && !!overColor;
+  const stroked = over ? overColor : color;
   return (
     <div className="flex flex-col items-center gap-2">
       <div className="relative" style={{ width: size, height: size }}>
         <svg width={size} height={size} className="-rotate-90" aria-hidden>
           <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--chart-track)" strokeWidth={stroke} fill="none" />
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            stroke={color}
-            strokeWidth={stroke}
-            fill="none"
-            strokeLinecap="round"
-            strokeDasharray={`${circ * clamped} ${circ}`}
-          />
+          {clamped > 0 && (
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={r}
+              stroke={stroked}
+              strokeWidth={stroke}
+              fill="none"
+              strokeLinecap="round"
+              strokeDasharray={clamped >= 1 ? undefined : `${circ * clamped} ${circ}`}
+            />
+          )}
         </svg>
-        <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-foreground">{pct}%</span>
+        <span
+          className="absolute inset-0 flex items-center justify-center text-sm font-bold"
+          style={{ color: over ? overColor : 'var(--foreground)' }}
+        >
+          {formatRatio(ratio)}
+        </span>
       </div>
       <span className="eyebrow" style={{ fontSize: 10 }}>{label}</span>
     </div>
