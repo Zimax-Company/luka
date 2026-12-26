@@ -374,6 +374,19 @@ model DeviceToken {
   @@map("device_tokens")
 }
 
+// AI calls per user per day (receipt reading, quick-add). Caps use of the
+// shared Gemini quota so one user can't exhaust it.
+model AiUsage {
+  id     String @id @default(cuid())
+  userId String @map("user_id")
+  day    String @db.VarChar(10) // YYYY-MM-DD, Africa/Lagos
+  kind   String @db.VarChar(20) // RECEIPT | QUICK_ADD
+  count  Int    @default(0)
+
+  @@unique([userId, day, kind], name: "uniq_ai_usage_user_day_kind")
+  @@map("ai_usage")
+}
+
 // Reusable catalog of items under a category (e.g. Milk under Groceries).
 model CategoryItem {
   id         String   @id @default(cuid())
