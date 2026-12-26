@@ -3,7 +3,7 @@
 > **Living document.** Update it in the same PR/commit as any feature, schema, or
 > API change. See [Update protocol](#update-protocol) at the bottom.
 >
-> **Last updated:** 2026-07-28 · **Doc version:** 1.0
+> **Last updated:** 2026-12-26 · **Doc version:** 1.3
 
 ---
 
@@ -117,6 +117,9 @@ Status legend: ✅ Shipped · 🟡 Partial · ⛔ Planned (see [Roadmap](#9-road
 - **Top categories vs last month** — top-5 by current-month total with %-change
   badges (New / ▲ / ▼). **Account-based** (`?accountId`) and access-gated
   (`/api/entries/monthly-comparison`).
+- **Compare years** (mobile Reports) — one category's yearly totals and monthly
+  series side by side (`/api/entries/category-yearly`); tap a category to drill into
+  its entries.
 
 ### 5.3 Filters, search, pagination, grouping ✅
 - Period filter (Today / Month / Year / All), account filter, keyword search
@@ -139,8 +142,10 @@ notification fans out to everyone with access to that account (members + admins)
 **except the actor**. Also used for transfer decisions and inbox drafts.
 `/api/notifications`, `/notifications/unread-count`, `POST /notifications` (mark read).
 
-### 5.5b Push notifications (FCM) 🟡
-Backend shipped; mobile wiring pending Firebase credentials. Every in-app
+### 5.5b Push notifications (FCM) ✅
+Backend and mobile wiring shipped. Pushes use the monochrome `ic_stat_luka`
+status-bar icon + brand green and carry the unread count (`notificationCount`) for
+the launcher badge. Every in-app
 notification (entry CRUD, postings, inbox drafts from the cron) also sends a
 Firebase Cloud Messaging push via `lib/push.sendPushToUsers` (FCM HTTP v1,
 `google-auth-library`). No-ops until `FIREBASE_PROJECT_ID` / `FIREBASE_CLIENT_EMAIL`
@@ -204,8 +209,33 @@ The runway for all future capture features.
 - **Auto-categorise** — suggests a category from history (per-account Naive Bayes over
   note tokens + amount bucket, with merchant-memory fast path).
   `/api/entries/suggest-category`, model store in `src/lib/categorizeStore.ts`.
-- **Quick-add polish** 🟡 — searchable category picker shipped; amount-first keypad /
-  home-screen widget / clone-last remain.
+- **Recurring pre-fill** — "ask me" drafts carry the last approved amount for that
+  schedule (else the latest entry in the category); approving saves the edited amount.
+- **Quick-add polish** 🟡 — searchable category picker, home-screen quick-add widget
+  (Android) and usage-ordered category chips shipped; clone-last remains.
+
+### 5.14 Capture at source ✅
+Phase 2 inputs that feed the Inbox; parsing happens on the phone.
+- **Bank-alert detection (Android)** — a `NotificationListenerService` keeps only
+  notifications that look like money alerts (currency + debit/credit keyword, no
+  OTPs) in an on-device queue. The app parses amount, debit/credit, date and
+  counterparty (`src/lib/bankAlerts.ts`) and uploads only those fields via
+  `POST /api/drafts` (source `NOTIFICATION`), where they are deduplicated and
+  auto-categorised. Setup: More → Bank alerts (notification access, target account,
+  on/off). Sync runs when the app opens or returns to the foreground.
+  **Build-time opt-in** (`./gradlew assembleRelease -PbankAlerts=true`): the shared
+  APK leaves the listener out, because Play Protect blocks browser/WhatsApp installs
+  of sideloaded apps that declare one. Ships to everyone once Luka is on Play.
+- **Receipt scanning** — "Scan receipt" on a new expense reads a photo with on-device
+  ML Kit OCR (bundled model, offline) and fills amount, date, merchant and line items
+  (`src/lib/receipt.ts`).
+
+### 5.15 Distribution ✅
+Sideloaded APK. Public page `/download` links to `luka.apk` on the latest GitHub
+Release of `Zimax-Company/luka` (tag `android-YYYY-MM-DD`). Shipping a build = new
+release with a `luka.apk` asset.
+APKs are signed with Luka's own release key (keystore and passwords kept outside the
+repo); every update must use the same key.
 
 ---
 
@@ -255,9 +285,10 @@ Auth headers (`x-user-id`, `x-user-email`) required on all except `/auth/login`.
   `GET/POST /categories/[id]/items`, `DELETE /categories/[id]/items/[itemId]`
 - **Entries:** `GET/POST /entries`, `GET/PUT/DELETE /entries/[id]`,
   `GET /entries/summary`, `GET /entries/trend`, `GET /entries/monthly-comparison`,
-  `GET /entries/suggest-category`
+  `GET /entries/suggest-category`, `GET /entries/category-yearly`,
+  `GET /entries/frequent-categories`
 - **Transfers:** `GET/POST /transfers`, `POST /transfers/[id]/accept|reject`
-- **Drafts (inbox):** `GET /drafts`, `GET /drafts/count`, `POST /drafts/[id]/approve`,
+- **Drafts (inbox):** `GET /drafts`, `POST /drafts` (batch from device), `GET /drafts/count`, `POST /drafts/[id]/approve`,
   `POST /drafts/[id]/dismiss`, `POST /drafts/approve-all`
 - **Recurring:** `GET/POST /recurring`, `GET/PUT/DELETE /recurring/[id]`
 - **Notifications:** `GET /notifications`, `GET /notifications/unread-count`,
@@ -277,24 +308,38 @@ mostly fills itself and asks you to nod." The **Review Inbox + auto-categorise**
 foundation (Phase 1) is shipped; Phases 2–3 plug into it.
 
 ### Phase 1 — reduce effort per entry ✅ (mostly)
-Review Inbox, recurring schedules + cron, auto-categorise. Remaining: quick-add
-polish (amount-first keypad, home-screen widget, clone-last, add-from-notification).
+Review Inbox, recurring schedules + cron (with last-amount pre-fill),
+auto-categorise, home-screen widget. Remaining: clone-last.
 
-### Phase 2 — capture at source ⛔ Planned
+### Phase 2 — capture at source 🟡 In progress
 Feed drafts into the inbox automatically:
-- **Bank SMS / alert parsing (on-device)** — parse Nigerian bank / OPay / PalmPay /
-  Kuda debit-credit alerts into draft entries. Viable because we sideload (Play
-  Store bans `READ_SMS` for finance apps). Parse on-device; never upload raw SMS.
-- **Notification listener** — catch push alerts that don't SMS.
-- **Statement import (CSV / PDF / OFX)** — first-class monthly backfill with column
+- ✅ **Notification listener** — bank / wallet push alerts → drafts (§5.14).
+- ✅ **Receipt OCR** — paper receipts → pre-filled expense (§5.14). Moved up from
+  Phase 3.
+- ⛔ **Background alert sync** — upload queued alerts without opening the app
+  (WorkManager job), so the Inbox and push fill on their own.
+- ⛔ **Bank SMS parsing (on-device)** — for banks that only SMS. Viable because we
+  sideload (Play Store bans `READ_SMS` for finance apps); reuse the alert parser.
+- ⛔ **Statement import (CSV / PDF / OFX)** — first-class monthly backfill with column
   mapping + dedup.
+- ⛔ **Smaller APK** — switch OCR to the Play Services (downloaded) ML Kit model to
+  cut ~20 MB.
+
+### Phase 2.5 — intelligence ⛔ Planned
+Nudges that use the data already in Luka; no new inputs needed.
+- **Smart nudges** — "You usually log fuel on Mondays", "Rent is due in 3 days",
+  spending up X% on a category this month, inbox waiting for review.
+- **Location prompts** (last, opt-in) — when the phone stays at a place where you
+  often spend (market, filling station), prompt to log it. Geofences on-device;
+  needs background location, so battery and privacy cost must be justified.
 
 ### Phase 3 — ambitious ⛔ Planned
 - **Natural-language / AI quick-add** — "5k fuel yesterday, 2k airtime" → parsed,
   categorised drafts; + voice.
 - **WhatsApp / Telegram bot** — log by messaging.
 - **Open banking (Mono / Okra / Stitch)** — link accounts, auto-pull transactions.
-- **Receipt / screenshot OCR** — ML Kit / cloud OCR; "share to Luka".
+- **Screenshot / share-to-Luka** — share a transfer receipt screenshot or PDF into
+  Luka and reuse the receipt OCR.
 - **ML categoriser** — upgrade from Naive Bayes when volume warrants.
 
 Cross-cutting for Phases 2–3: on-device parsing for privacy, dedup by
@@ -330,6 +375,12 @@ When you add or change a feature:
 5. Bump **Doc version** + **Last updated** at the top and add a changelog line below.
 
 ### Changelog
+- **1.3 — 2026-12-26** — Capture at source (§5.14): Android bank-alert detection via
+  notification listener + `POST /api/drafts`, and on-device receipt scanning.
+  Recurring drafts pre-filled with the last amount; push icon + unread badge; home
+  widget; compare years / category drill-down; `/download` page backed by GitHub
+  Releases (§5.15). Roadmap: Phase 2 in progress, new Phase 2.5 (smart nudges,
+  location prompts).
 - **1.2 — 2026-08-02** — Bugfix (couldn't create category): dropped the stale global
   `categories.unique_name_type` index that migration 005 failed to remove (migration
   017); backfilled `accounts.customer_id` for accounts orphaned before their owner had
