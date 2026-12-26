@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PrismaUserService } from '@/services/prismaUserService';
+import { checkPassword, hashPassword } from '@/lib/password';
+import { createPrismaClient } from '@/lib/prismaClient';
+
+const prisma = createPrismaClient();
 
 // POST /api/auth/login - User login
 export async function POST(request: NextRequest) {
@@ -37,13 +41,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Simple password check (use bcrypt in production)
-    if (user.password !== password) {
+    const check = await checkPassword(password, user.password);
+    if (!check.ok) {
       console.log('❌ Login failed: Invalid password');
       return NextResponse.json(
         { error: 'Invalid credentials' },
         { status: 401 }
       );
+    }
+
+    // Accounts from before hashing: swap the stored plaintext for a hash now.
+    if (check.needsRehash) {
+      try {
+        await prisma.user.update({ where: { id: user.id }, data: { password: await hashPassword(password) } });
+      } catch (e) {
+        console.error('Could not upgrade password hash for', user.id, e);
+      }
     }
 
     // Get user permissions based on role

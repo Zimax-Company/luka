@@ -15,7 +15,8 @@
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
     "db:migrate:status": "prisma migrate status",
-    "db:migrate:from-mysql": "tsx scripts/migrate-mysql-to-postgres.ts"
+    "db:migrate:from-mysql": "tsx scripts/migrate-mysql-to-postgres.ts",
+    "db:hash-passwords": "tsx scripts/hash-passwords.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

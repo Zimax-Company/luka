@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createPrismaClient } from '@/lib/prismaClient';
+import { checkPassword } from '@/lib/password';
 import {
   BO_COOKIE,
   BO_TTL_MS,
   BOOTSTRAP_SUB,
   checkBootstrap,
   createSessionToken,
-  verifyPassword,
 } from '@/lib/backoffice';
 
 const prisma = createPrismaClient();
@@ -45,7 +45,9 @@ export async function POST(request: NextRequest) {
       const user = email
         ? await prisma.backofficeUser.findFirst({ where: { email: { equals: email, mode: 'insensitive' }, isActive: true } })
         : null;
-      if (!user || !password || !verifyPassword(password, user.password)) {
+      // Back-office passwords were always hashed: never accept a plaintext match.
+      const check = password && user ? await checkPassword(password, user.password) : null;
+      if (!user || !check?.ok || check.needsRehash) {
         return NextResponse.json({ success: false, error: 'Invalid credentials' }, { status: 401 });
       }
       return setSession(user.id);

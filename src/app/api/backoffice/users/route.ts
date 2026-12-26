@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createPrismaClient } from '@/lib/prismaClient';
-import { hashPassword, isBackofficeRequest } from '@/lib/backoffice';
+import { isBackofficeRequest } from '@/lib/backoffice';
+import { hashPassword } from '@/lib/password';
 
 const prisma = createPrismaClient();
 
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest) {
   }
 
   const user = await prisma.backofficeUser.create({
-    data: { name, email, password: hashPassword(password) },
+    data: { name, email, password: await hashPassword(password) },
     select: { id: true, name: true, email: true, createdAt: true },
   });
 

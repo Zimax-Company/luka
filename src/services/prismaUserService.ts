@@ -1,4 +1,5 @@
 import { User, UserWithMembers, CreateUserRequest, UpdateUserRequest, UserRole, UserPermissions } from '@/types/user';
+import { hashPassword } from '@/lib/password';
 import { createPrismaClient } from '@/lib/prismaClient';
 
 const prisma = createPrismaClient();
@@ -129,8 +130,7 @@ export class PrismaUserService {
     this.logDatabaseOperation('INSERT INTO users (email, name, password, role, admin_id) VALUES (?, ?, ?, ?, ?)', 
       `${data.email} (${data.role})`);
     
-    // Hash password (simplified for demo - use bcrypt in production)
-    const hashedPassword = data.password; // Will implement proper hashing later
+    const hashedPassword = await hashPassword(data.password);
     
     const newUser = await prisma.user.create({
       data: {

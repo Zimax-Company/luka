@@ -350,8 +350,12 @@ open-banking / cloud OCR / LLM usage.
 
 ## 10. Known gaps & tech debt
 
-- **Password hashing / real auth** — passwords are stored/compared in plaintext; no
-  token. Needs bcrypt + a session/JWT before any untrusted distribution.
+- **Real auth (sessions)** — passwords are now salted-scrypt hashed
+  (`src/lib/password.ts`; legacy plaintext rows upgrade on next login or via
+  `npm run db:hash-passwords -- --apply`). But the API still trusts the
+  `x-user-id` / `x-user-email` headers with no token, so a crafted request can act
+  as any user. Needs signed sessions (JWT or HMAC token, as the back office uses)
+  before wider distribution.
 - **`CRON_SECRET`** — set on Vercel but requires a **production redeploy** to take
   effect; until then the cron endpoint is unauthenticated (low-risk, idempotent).
 - **Single-currency assumptions** in some aggregations (mixes account currencies in
