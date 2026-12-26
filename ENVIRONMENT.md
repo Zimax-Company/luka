@@ -88,7 +88,8 @@ See [MIGRATIONS.md](./MIGRATIONS.md).
 ## Verifying & debugging
 
 ```bash
-curl http://localhost:3000/api/env-check | jq '.environment'   # resolved config
+curl http://localhost:3000/api/hello                  # databaseConfigured: true/false
+npx prisma migrate status                             # can the Prisma CLI reach the DB?
 printenv | grep -E 'DATABASE|NODE_ENV'
 ```
 

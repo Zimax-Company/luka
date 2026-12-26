@@ -46,7 +46,7 @@ Base path `/api`. Resources:
 | Accounts | `GET/POST /api/accounts`, `GET/PUT/DELETE /api/accounts/{id}` |
 | Users | `GET/POST /api/users`, `GET/PUT/DELETE /api/users/{id}` |
 | Reports | `GET /api/reports/summary` |
-| Ops | `GET /api/env-check`, `GET /api/hello` |
+| Ops | `GET /api/hello` |
 
 See [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) for request/response details
 (Categories is fully documented; other resources follow the same conventions).

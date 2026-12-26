@@ -37,7 +37,6 @@ const constructDatabaseUrl = () => {
 export const env = {
   // Database - integration URL, direct URL, or composed from components
   DATABASE_URL: resolveDatabaseUrl().url,
-  DATABASE_URL_SOURCE: resolveDatabaseUrl().source,
   
   // Individual database components (for reference)
   DB_USER: process.env.DB_USER,

@@ -19,7 +19,7 @@ is progressively adding automation so the ledger largely fills itself.
 
 | Surface | Stack | Distribution |
 |---|---|---|
-| Web app | Next.js 16 (App Router), TypeScript, Tailwind, Prisma, Postgres (Prisma Postgres) | Vercel → `https://luka-18dx.vercel.app` (repo `Zimax-Company/luka`) |
+| Web app | Next.js 16 (App Router), TypeScript, Tailwind, Prisma, Postgres (Prisma Postgres) | Vercel → `https://luka-five.vercel.app` (repo `Zimax-Company/luka`, Vercel project under the MrChux account) |
 | Mobile app | React Native 0.86 (Android), TypeScript, React Navigation, TanStack Query v5, AsyncStorage | Sideloaded release APK (points at the Vercel API); dev build → localhost |
 
 Both surfaces talk to the same Next.js API (`/api/*`) backed by one Postgres
