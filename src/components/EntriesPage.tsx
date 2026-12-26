@@ -6,6 +6,7 @@ import { EntryWithCategory } from '@/types/entry';
 import { Category } from '@/types/category';
 import { Account } from '@/types/account';
 import { authFetch } from '@/lib/api';
+import { ENTRIES_CHANGED } from '@/components/AskLuka';
 import { formatAmountInput, parseAmount } from '@/lib/amount';
 import { PaginationMeta } from '@/lib/pagination';
 
@@ -372,6 +373,17 @@ export default function EntriesPage() {
     loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Entries added from Ask Luka: reload the list and totals.
+  useEffect(() => {
+    const reload = () => {
+      fetchTransactions();
+      fetchSummary();
+    };
+    window.addEventListener(ENTRIES_CHANGED, reload);
+    return () => window.removeEventListener(ENTRIES_CHANGED, reload);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterCategory, filterType, filterMonth, filterYear, search, page]);
 
   // Re-fetch the (server-paginated) transaction list whenever a filter or the
   // current page changes.

@@ -4,6 +4,9 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { authFetch } from '@/lib/api';
 import { RingStat, SpokeDial, chartColor } from '@/components/ui/charts';
+import { ENTRIES_CHANGED, MicIcon, SparkIcon, openAskLuka } from '@/components/AskLuka';
+import { useAuth } from '@/contexts/AuthContext';
+import { useActiveAccount } from '@/contexts/ActiveAccountContext';
 
 interface DashboardSummary {
   year: number | 'all';
@@ -92,6 +95,16 @@ export default function DashboardContent() {
   const [year, setYear] = useState<number | 'all'>(CURRENT_YEAR);
   const [availableYears, setAvailableYears] = useState<number[]>([]);
   const [onboarding, setOnboarding] = useState<OnboardingState | null>(null);
+  const { permissions } = useAuth();
+  const { activeAccount } = useActiveAccount();
+  const canAsk = !!permissions?.canCreateTransactions && activeAccount?.mode !== 'BUSINESS';
+  // Reload figures after entries are added from Ask Luka.
+  const [reloadKey, setReloadKey] = useState(0);
+  useEffect(() => {
+    const bump = () => setReloadKey(k => k + 1);
+    window.addEventListener(ENTRIES_CHANGED, bump);
+    return () => window.removeEventListener(ENTRIES_CHANGED, bump);
+  }, []);
 
   // New-customer setup checklist. Hidden once complete or dismissed.
   useEffect(() => {
@@ -150,7 +163,7 @@ export default function DashboardContent() {
     };
 
     fetchData();
-  }, [year]);
+  }, [year, reloadKey]);
 
   // Accounts are access-scoped by the API; load once and default to the first.
   useEffect(() => {
@@ -293,6 +306,17 @@ export default function DashboardContent() {
         </div>
         {yearFilter}
       </div>
+
+      {canAsk && (
+        <button
+          type="button"
+          onClick={openAskLuka}
+          className="mb-8 flex w-full items-center gap-3 rounded-full border border-border bg-card px-5 py-3.5 text-left transition-colors hover:bg-accent">
+          <SparkIcon className="h-5 w-5 shrink-0 text-brand" />
+          <span className="flex-1 truncate text-muted-foreground">Ask Luka: “lunch 3,500 and taxi 2k”</span>
+          <MicIcon className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
+        </button>
+      )}
 
       {/* New-customer onboarding checklist */}
       {onboarding && !onboarding.complete && !onboarding.dismissed && (() => {

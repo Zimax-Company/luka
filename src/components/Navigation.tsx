@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useActiveAccount } from '@/contexts/ActiveAccountContext'
 import NotificationBell from '@/components/NotificationBell'
 import { authFetch } from '@/lib/api'
+import { AskLukaHost, SparkIcon, openAskLuka } from '@/components/AskLuka'
 
 interface NavigationProps {
   currentUser?: User;
@@ -39,6 +40,7 @@ export default function Navigation({ currentUser: currentUserProp, permissions: 
   // page renders an identical, permission-aware nav (the dashboard is the reference).
   const currentUser = currentUserProp ?? authUser ?? undefined
   const permissions = permissionsProp ?? authPermissions ?? undefined
+  const canAsk = !isBusiness && !!currentUser && !!permissions?.canCreateTransactions
   const role = currentUser?.role
 
   // Primary items stay lean; everything else collapses into the "More" menu,
@@ -274,6 +276,16 @@ export default function Navigation({ currentUser: currentUserProp, permissions: 
                     <span aria-hidden="true">⇅</span>
                   </button>
                 )}
+                {canAsk && (
+                  <button
+                    type="button"
+                    onClick={openAskLuka}
+                    title="Ask Luka: type or say what you spent"
+                    className="mr-2 inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-accent transition-colors"
+                  >
+                    <SparkIcon className="h-4 w-4 text-brand" /> Ask Luka
+                  </button>
+                )}
                 {!isBusiness && (
                   <Link
                     href="/entries?new=1"
@@ -340,6 +352,19 @@ export default function Navigation({ currentUser: currentUserProp, permissions: 
                   {badgeFor(item.href, 'ml-auto')}
                 </Link>
               ))}
+              {canAsk && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMobileMenu()
+                    openAskLuka()
+                  }}
+                  className="flex w-full items-center px-3 py-2 rounded-md text-base font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                >
+                  <SparkIcon className="mr-2 h-4 w-4 text-brand" />
+                  Ask Luka
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -370,6 +395,7 @@ export default function Navigation({ currentUser: currentUserProp, permissions: 
           </div>
         )}
       </div>
+      {canAsk && <AskLukaHost />}
     </nav>
   )
 }
