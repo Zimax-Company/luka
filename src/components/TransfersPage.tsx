@@ -51,9 +51,9 @@ const relativeTime = (iso: string) => {
 const statusBadge = (status: TransferStatus) => {
   switch (status) {
     case 'ACCEPTED':
-      return 'bg-green-900/50 text-green-300';
+      return 'bg-income/15 text-income';
     case 'REJECTED':
-      return 'bg-red-900/50 text-red-300';
+      return 'bg-expense/15 text-expense';
     default:
       return 'bg-yellow-900/50 text-yellow-300';
   }
@@ -105,7 +105,7 @@ export default function TransfersPage() {
 
   const tabClass = (active: boolean) =>
     `px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-      active ? 'bg-blue-600 text-white' : 'bg-muted text-muted-foreground hover:bg-accent hover:text-foreground'
+      active ? 'bg-brand text-brand-foreground' : 'bg-muted text-muted-foreground hover:bg-accent hover:text-foreground'
     }`;
 
   return (
@@ -126,9 +126,9 @@ export default function TransfersPage() {
       </div>
 
       {error && (
-        <div className="mb-6 p-4 bg-red-900/50 border border-red-700 rounded-lg text-red-300 flex items-center justify-between">
+        <div className="mb-6 p-4 bg-expense/15 border border-expense/40 rounded-lg text-expense flex items-center justify-between">
           <span>{error}</span>
-          <button onClick={() => fetchTransfers(box)} className="text-red-200 hover:text-white text-sm underline">
+          <button onClick={() => fetchTransfers(box)} className="text-expense hover:text-white text-sm underline">
             Retry
           </button>
         </div>
@@ -159,10 +159,10 @@ export default function TransfersPage() {
                     <span className="font-medium">{t.senderName || 'Someone'}</span>
                     <span className="text-muted-foreground"> · </span>
                     {t.fromAccountName || 'Account'}
-                    {t.fromHandle && <span className="text-blue-400"> (@{t.fromHandle})</span>}
+                    {t.fromHandle && <span className="text-brand"> (@{t.fromHandle})</span>}
                     <span className="text-muted-foreground"> → </span>
                     {t.toAccountName || 'Account'}
-                    {t.toHandle && <span className="text-blue-400"> (@{t.toHandle})</span>}
+                    {t.toHandle && <span className="text-brand"> (@{t.toHandle})</span>}
                   </p>
                   <div className="flex items-center gap-3 mt-1 flex-wrap">
                     <span className="text-lg font-bold text-foreground">{formatCurrency(t.amount)}</span>

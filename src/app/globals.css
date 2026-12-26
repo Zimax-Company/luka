@@ -3,47 +3,83 @@
 @tailwind utilities;
 
 :root {
-  /* light */
-  --background: #ffffff;
-  --foreground: #111827;
+  /* light: warm cream, inspired by the "Payro" look */
+  --background: #f6f3ee;
+  --foreground: #161514;
   --card: #ffffff;
-  --card-foreground: #111827;
+  --card-foreground: #161514;
   --popover: #ffffff;
-  --popover-foreground: #111827;
-  --primary: #111827;
+  --popover-foreground: #161514;
+  --primary: #161514;
   --primary-foreground: #ffffff;
-  --secondary: #f3f4f6;
-  --secondary-foreground: #111827;
-  --muted: #f3f4f6;
-  --muted-foreground: #6b7280;
-  --accent: #f3f4f6;
-  --accent-foreground: #111827;
-  --border: #e5e7eb;
-  --input: #f3f4f6;
-  --destructive: #dc2626;
+  --secondary: #efebe4;
+  --secondary-foreground: #161514;
+  --muted: #efebe4;
+  --muted-foreground: #6e6a64;
+  --accent: #efebe4;
+  --accent-foreground: #161514;
+  --border: #e5dfd5;
+  --input: #efebe4;
+  --destructive: #c8402f;
   --destructive-foreground: #ffffff;
+  /* brand + data colours */
+  --brand: #e09a1f;
+  --brand-foreground: #0b0a09;
+  --income: #2e9e62;
+  --expense: #cc4f36;
+  --chart-1: #e09a1f;
+  --chart-2: #cc4f36;
+  --chart-3: #2b9e99;
+  --chart-4: #2e9e62;
+  --chart-5: #7e63d6;
+  --chart-6: #7a756e;
+  --chart-7: #d0628e;
+  --chart-8: #4f7fd0;
+  --chart-track: #e5dfd5;
 }
 
 .dark {
-  /* dark — matches the current look */
-  --background: #000000;
-  --foreground: #ffffff;
-  --card: #111827;
-  --card-foreground: #ffffff;
-  --popover: #000000;
-  --popover-foreground: #ffffff;
-  --primary: #ffffff;
-  --primary-foreground: #000000;
-  --secondary: #1f2937;
-  --secondary-foreground: #ffffff;
-  --muted: #1f2937;
-  --muted-foreground: #9ca3af;
-  --accent: #1f2937;
-  --accent-foreground: #ffffff;
-  --border: #374151;
-  --input: #1f2937;
-  --destructive: #ef4444;
+  /* dark: warm near-black */
+  --background: #0b0a09;
+  --foreground: #f5f2ec;
+  --card: #161514;
+  --card-foreground: #f5f2ec;
+  --popover: #161514;
+  --popover-foreground: #f5f2ec;
+  --primary: #f3efe7;
+  --primary-foreground: #0b0a09;
+  --secondary: #211f1d;
+  --secondary-foreground: #f5f2ec;
+  --muted: #211f1d;
+  --muted-foreground: #a29d95;
+  --accent: #211f1d;
+  --accent-foreground: #f5f2ec;
+  --border: #2a2826;
+  --input: #211f1d;
+  --destructive: #e5554b;
   --destructive-foreground: #ffffff;
+  --brand: #f0b13b;
+  --brand-foreground: #0b0a09;
+  --income: #5dc88a;
+  --expense: #e2694f;
+  --chart-1: #f0b13b;
+  --chart-2: #e2694f;
+  --chart-3: #5bc4c0;
+  --chart-4: #5dc88a;
+  --chart-5: #a48be6;
+  --chart-6: #8e8a84;
+  --chart-7: #e88fb1;
+  --chart-8: #7fa7e8;
+  --chart-track: #2a2826;
+}
+
+/* Small spaced caps for section headers ("SPENDING BY CATEGORY"). */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }
 
 * {

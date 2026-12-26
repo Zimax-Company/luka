@@ -88,7 +88,7 @@ export default function SubscriptionPage() {
           <h1 className="text-3xl font-bold mb-2 text-foreground">Subscription</h1>
           <p className="text-muted-foreground">Manage your billable account</p>
         </div>
-        <div className="p-4 bg-red-900/50 border border-red-700 rounded-lg text-red-300">
+        <div className="p-4 bg-expense/15 border border-expense/40 rounded-lg text-expense">
           {error || 'No subscription data available.'}
         </div>
       </div>
@@ -115,7 +115,7 @@ export default function SubscriptionPage() {
           <span
             className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
               isActive
-                ? 'bg-green-900/50 text-green-300'
+                ? 'bg-income/15 text-income'
                 : 'bg-muted text-muted-foreground'
             }`}
           >

@@ -146,7 +146,7 @@ export default function CostsPage() {
         <p className="text-muted-foreground mb-6">
           Switch to a business account to record costs.
         </p>
-        <Link href="/" className="text-blue-500 hover:underline">
+        <Link href="/" className="text-brand hover:underline">
           ← Back to dashboard
         </Link>
       </div>
@@ -165,7 +165,7 @@ export default function CostsPage() {
         {canEdit && (
           <button
             onClick={() => setShowForm((v) => !v)}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors flex items-center gap-2"
+            className="bg-brand hover:opacity-90 text-brand-foreground px-6 py-3 rounded-lg transition-colors flex items-center gap-2"
           >
             {showForm ? '✕ Close' : '➕ New Cost'}
           </button>
@@ -184,7 +184,7 @@ export default function CostsPage() {
                 value={amount}
                 onChange={(e) => setAmount(formatAmountInput(e.target.value))}
                 placeholder="0"
-                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
             <div>
@@ -193,7 +193,7 @@ export default function CostsPage() {
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
             <div>
@@ -202,7 +202,7 @@ export default function CostsPage() {
                 <select
                   value={addingNew ? '__new__' : categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                 >
                   <option value="">Choose category…</option>
                   {expenseCategories.map((c) => (
@@ -216,7 +216,7 @@ export default function CostsPage() {
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value)}
                   placeholder="New category (e.g. Supplies, Rent)"
-                  className={`w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 ${expenseCategories.length > 0 ? 'mt-2' : ''}`}
+                  className={`w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-brand ${expenseCategories.length > 0 ? 'mt-2' : ''}`}
                 />
               ) : null}
             </div>
@@ -226,7 +226,7 @@ export default function CostsPage() {
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Optional"
-                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
           </div>
@@ -241,7 +241,7 @@ export default function CostsPage() {
             <button
               onClick={createCost}
               disabled={saving || parseAmount(amount) <= 0}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-muted disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg transition-colors"
+              className="flex-1 bg-brand hover:opacity-90 disabled:bg-muted disabled:cursor-not-allowed text-brand-foreground px-4 py-2 rounded-lg transition-colors"
             >
               {saving ? 'Saving…' : 'Create Cost'}
             </button>
@@ -276,7 +276,7 @@ export default function CostsPage() {
                     <td className="px-4 py-3 text-foreground whitespace-nowrap">{formatDate(cost.date)}</td>
                     <td className="px-4 py-3 text-muted-foreground">{cost.categoryName || cost.category || '—'}</td>
                     <td className="px-4 py-3 text-muted-foreground">{cost.note || '—'}</td>
-                    <td className="px-4 py-3 text-right font-medium text-red-500 whitespace-nowrap">
+                    <td className="px-4 py-3 text-right font-medium text-expense whitespace-nowrap">
                       {formatCurrency(cost.amount)}
                     </td>
                     {canEdit && (
@@ -284,7 +284,7 @@ export default function CostsPage() {
                         <button
                           onClick={() => deleteCost(cost.id)}
                           disabled={deletingId === cost.id}
-                          className="text-red-500 hover:text-red-400 text-sm disabled:opacity-50"
+                          className="text-expense hover:text-expense text-sm disabled:opacity-50"
                         >
                           {deletingId === cost.id ? 'Deleting…' : 'Delete'}
                         </button>

@@ -78,7 +78,7 @@ function CategoryItemsPanel({ categoryId, canWrite }: { categoryId: string; canW
 
   return (
     <div className="border-t border-border px-4 py-4 bg-muted/40">
-      {error && <p className="mb-2 text-sm text-red-400">{error}</p>}
+      {error && <p className="mb-2 text-sm text-expense">{error}</p>}
 
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading items…</p>
@@ -97,7 +97,7 @@ function CategoryItemsPanel({ categoryId, canWrite }: { categoryId: string; canW
                   type="button"
                   onClick={() => removeItem(item.id)}
                   aria-label={`Remove ${item.name}`}
-                  className="flex items-center justify-center w-5 h-5 rounded-full text-muted-foreground hover:text-red-400 hover:bg-red-900/20 transition-colors"
+                  className="flex items-center justify-center w-5 h-5 rounded-full text-muted-foreground hover:text-expense hover:bg-expense/15 transition-colors"
                 >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M18 6 6 18M6 6l12 12" />
@@ -116,7 +116,7 @@ function CategoryItemsPanel({ categoryId, canWrite }: { categoryId: string; canW
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder="Add an item (e.g. a product name)"
-            className="flex-1 min-w-0 px-3 py-2 bg-input border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 min-w-0 px-3 py-2 bg-input border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
           />
           <button
             type="submit"
@@ -164,7 +164,7 @@ function CategoryForm({ category, onSubmit, onCancel, isLoading }: CategoryFormP
             onChange={(e) => setName(e.target.value)}
             placeholder="Enter category name"
             required
-            className="w-full px-3 py-2 bg-background border border-border rounded-md text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+            className="w-full px-3 py-2 bg-background border border-border rounded-md text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-brand focus:border-transparent transition-colors"
           />
         </div>
         
@@ -176,7 +176,7 @@ function CategoryForm({ category, onSubmit, onCancel, isLoading }: CategoryFormP
             id="type"
             value={type}
             onChange={(e) => setType(e.target.value as 'INCOME' | 'EXPENSE')}
-            className="w-full px-3 py-2 bg-background border border-border rounded-md text-foreground focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+            className="w-full px-3 py-2 bg-background border border-border rounded-md text-foreground focus:ring-2 focus:ring-brand focus:border-transparent transition-colors"
           >
             <option value="INCOME">💰 Income</option>
             <option value="EXPENSE">💳 Expense</option>
@@ -427,7 +427,7 @@ export default function CategoriesPage() {
                 <div className="flex items-center justify-between p-4 hover:bg-accent transition-colors">
                   <div className="flex items-center gap-4">
                     <div className={`p-2 rounded-lg text-2xl ${
-                      category.type === 'INCOME' ? 'bg-green-900/50 text-green-400' : 'bg-red-900/50 text-red-400'
+                      category.type === 'INCOME' ? 'bg-income/15 text-income' : 'bg-expense/15 text-expense'
                     }`}>
                       {category.type === 'INCOME' ? '💰' : '💳'}
                     </div>
@@ -463,7 +463,7 @@ export default function CategoriesPage() {
                     </button>
                     <button
                       onClick={() => deleteCategory(category.id)}
-                      className="p-2 text-muted-foreground hover:text-red-400 hover:bg-red-900/20 rounded-lg transition-colors"
+                      className="p-2 text-muted-foreground hover:text-expense hover:bg-expense/15 rounded-lg transition-colors"
                     >
                       🗑️
                     </button>

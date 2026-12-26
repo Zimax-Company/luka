@@ -131,7 +131,7 @@ export default function UserManagementPage({ currentUser, permissions }: UserMan
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
         <div className="text-center">
           <div className="text-6xl mb-4">🚫</div>
-          <h1 className="text-2xl font-bold text-red-400 mb-2">Access Denied</h1>
+          <h1 className="text-2xl font-bold text-expense mb-2">Access Denied</h1>
           <p className="text-muted-foreground">You don't have permission to manage users.</p>
         </div>
       </div>
@@ -164,7 +164,7 @@ export default function UserManagementPage({ currentUser, permissions }: UserMan
 
           <button
             onClick={() => setShowCreateForm(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors flex items-center gap-2"
+            className="bg-brand hover:opacity-90 text-brand-foreground px-6 py-3 rounded-lg transition-colors flex items-center gap-2"
           >
             <span>➕</span>
             Add User
@@ -177,19 +177,19 @@ export default function UserManagementPage({ currentUser, permissions }: UserMan
             <div>
               <h2 className="text-xl font-bold text-foreground mb-2">Current User</h2>
               <div className="text-muted-foreground">
-                <span className="text-blue-400">{currentUser.name}</span> ({currentUser.email})
+                <span className="text-brand">{currentUser.name}</span> ({currentUser.email})
               </div>
               <div className="text-sm text-muted-foreground mt-1">
-                Role: <span className="text-green-400 font-medium">{currentUser.role}</span>
+                Role: <span className="text-income font-medium">{currentUser.role}</span>
               </div>
             </div>
             <div className="text-right">
               <div className="text-sm text-muted-foreground">Permissions:</div>
               <div className="text-xs space-y-1 mt-2">
-                {permissions.canManageUsers && <div className="text-green-400">✓ Manage Users</div>}
-                {permissions.canCreateAccounts && <div className="text-green-400">✓ Create Accounts</div>}
-                {permissions.canCreateTransactions && <div className="text-green-400">✓ Create Transactions</div>}
-                {permissions.canViewReports && <div className="text-green-400">✓ View Reports</div>}
+                {permissions.canManageUsers && <div className="text-income">✓ Manage Users</div>}
+                {permissions.canCreateAccounts && <div className="text-income">✓ Create Accounts</div>}
+                {permissions.canCreateTransactions && <div className="text-income">✓ Create Transactions</div>}
+                {permissions.canViewReports && <div className="text-income">✓ View Reports</div>}
               </div>
             </div>
           </div>
@@ -223,16 +223,16 @@ export default function UserManagementPage({ currentUser, permissions }: UserMan
                     </td>
                     <td className="py-4 px-6">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        user.role === 'ADMIN' ? 'bg-red-900 text-red-200' :
-                        user.role === 'EDITOR' ? 'bg-blue-900 text-blue-200' :
-                        'bg-green-900 text-green-200'
+                        user.role === 'ADMIN' ? 'bg-expense/15 text-expense' :
+                        user.role === 'EDITOR' ? 'bg-brand/15 text-brand' :
+                        'bg-income/15 text-income'
                       }`}>
                         {user.role}
                       </span>
                     </td>
                     <td className="py-4 px-6">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        user.isActive ? 'bg-green-900 text-green-200' : 'bg-card text-muted-foreground'
+                        user.isActive ? 'bg-income/15 text-income' : 'bg-card text-muted-foreground'
                       }`}>
                         {user.isActive ? 'Active' : 'Inactive'}
                       </span>
@@ -244,7 +244,7 @@ export default function UserManagementPage({ currentUser, permissions }: UserMan
                       {user.id !== currentUser.id && (
                         <button
                           onClick={() => handleDeactivateUser(user.id, user.name)}
-                          className="text-red-400 hover:text-red-300 transition-colors text-sm"
+                          className="text-expense hover:text-expense transition-colors text-sm"
                         >
                           🗑️ Deactivate
                         </button>
@@ -287,7 +287,7 @@ export default function UserManagementPage({ currentUser, permissions }: UserMan
                     type="text"
                     value={newUser.name}
                     onChange={(e) => setNewUser({...newUser, name: e.target.value})}
-                    className="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-blue-500"
+                    className="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-brand"
                     placeholder="Enter full name"
                     required
                   />
@@ -301,7 +301,7 @@ export default function UserManagementPage({ currentUser, permissions }: UserMan
                     type="email"
                     value={newUser.email}
                     onChange={(e) => setNewUser({...newUser, email: e.target.value})}
-                    className="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-blue-500"
+                    className="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-brand"
                     placeholder="Enter email address"
                     required
                   />
@@ -315,7 +315,7 @@ export default function UserManagementPage({ currentUser, permissions }: UserMan
                     type="password"
                     value={newUser.password}
                     onChange={(e) => setNewUser({...newUser, password: e.target.value})}
-                    className="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-blue-500"
+                    className="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-brand"
                     placeholder="Enter password"
                     required
                   />
@@ -328,7 +328,7 @@ export default function UserManagementPage({ currentUser, permissions }: UserMan
                   <select
                     value={newUser.role}
                     onChange={(e) => setNewUser({...newUser, role: e.target.value as UserRole})}
-                    className="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:border-blue-500"
+                    className="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:border-brand"
                   >
                     <option value="EDITOR">Editor - Can create/edit transactions</option>
                     <option value="VIEWER">Viewer - Read-only access</option>
@@ -348,7 +348,7 @@ export default function UserManagementPage({ currentUser, permissions }: UserMan
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg transition-colors"
+                    className="flex-1 bg-brand hover:opacity-90 text-brand-foreground py-3 px-4 rounded-lg transition-colors"
                   >
                     Create User
                   </button>

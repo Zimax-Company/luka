@@ -151,7 +151,7 @@ export default function NotificationBell() {
               type="button"
               onClick={markAllRead}
               disabled={markingAll || unreadCount === 0}
-              className="text-xs text-blue-500 hover:text-blue-400 disabled:text-muted-foreground disabled:cursor-not-allowed transition-colors"
+              className="text-xs text-brand hover:text-brand disabled:text-muted-foreground disabled:cursor-not-allowed transition-colors"
             >
               {markingAll ? 'Marking…' : 'Mark all read'}
             </button>
@@ -162,11 +162,11 @@ export default function NotificationBell() {
               <div className="px-4 py-8 text-center text-sm text-muted-foreground">Loading…</div>
             ) : error ? (
               <div className="px-4 py-8 text-center">
-                <p className="text-sm text-red-500 mb-2">{error}</p>
+                <p className="text-sm text-expense mb-2">{error}</p>
                 <button
                   type="button"
                   onClick={fetchNotifications}
-                  className="text-xs text-blue-500 hover:text-blue-400 transition-colors"
+                  className="text-xs text-brand hover:text-brand transition-colors"
                 >
                   Retry
                 </button>
@@ -189,13 +189,13 @@ export default function NotificationBell() {
                     key={n.id}
                     onClick={openEntry}
                     className={`flex items-start gap-3 px-4 py-3 ${
-                      n.readAt ? '' : 'bg-blue-600/5'
+                      n.readAt ? '' : 'bg-brand/5'
                     } ${canOpen ? 'cursor-pointer hover:bg-accent/40' : ''}`}
                   >
                     <span
                       aria-hidden="true"
                       className={`mt-1.5 h-2 w-2 flex-shrink-0 rounded-full ${
-                        n.readAt ? 'bg-transparent' : 'bg-blue-500'
+                        n.readAt ? 'bg-transparent' : 'bg-brand'
                       }`}
                     />
                     <div className="min-w-0 flex-1">

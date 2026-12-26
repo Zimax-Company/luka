@@ -196,7 +196,7 @@ export default function AccountsPage() {
           
           <button
             onClick={() => setShowCreateForm(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors flex items-center gap-2"
+            className="bg-brand hover:opacity-90 text-brand-foreground px-6 py-3 rounded-lg transition-colors flex items-center gap-2"
           >
             ➕ New Account
           </button>
@@ -215,7 +215,7 @@ export default function AccountsPage() {
                     onClick={() => setSelectedAccountId(account.id)}
                     className={`p-4 rounded-lg cursor-pointer transition-colors border ${
                       selectedAccountId === account.id
-                        ? 'border-blue-600 bg-blue-600/10'
+                        ? 'border-brand bg-brand/10'
                         : 'border-border bg-muted hover:bg-accent'
                     }`}
                   >
@@ -227,7 +227,7 @@ export default function AccountsPage() {
                           <p className="text-sm text-muted-foreground">
                             {getAccountTypeLabel(account.type)}
                             {account.handle && (
-                              <span className="ml-2 text-blue-400">@{account.handle}</span>
+                              <span className="ml-2 text-brand">@{account.handle}</span>
                             )}
                           </p>
                         </div>
@@ -236,7 +236,7 @@ export default function AccountsPage() {
                     
                     <div className="flex justify-between items-center">
                       <span className={`text-lg font-bold ${
-                        account.currentBalance >= 0 ? 'text-green-400' : 'text-red-400'
+                        account.currentBalance >= 0 ? 'text-income' : 'text-expense'
                       }`}>
                         {formatCurrency(account.currentBalance)}
                       </span>
@@ -270,7 +270,7 @@ export default function AccountsPage() {
                         <h2 className="text-2xl font-bold text-foreground">
                           {selectedAccount.name}
                           {selectedAccount.handle && (
-                            <span className="ml-2 text-lg font-medium text-blue-400">@{selectedAccount.handle}</span>
+                            <span className="ml-2 text-lg font-medium text-brand">@{selectedAccount.handle}</span>
                           )}
                         </h2>
                         <p className="text-muted-foreground">{selectedAccount.description || 'No description'}</p>
@@ -281,7 +281,7 @@ export default function AccountsPage() {
                       <div>
                         <p className="text-sm text-muted-foreground">Current Balance</p>
                         <p className={`text-3xl font-bold ${
-                          selectedAccount.currentBalance >= 0 ? 'text-green-400' : 'text-red-400'
+                          selectedAccount.currentBalance >= 0 ? 'text-income' : 'text-expense'
                         }`}>
                           {formatCurrency(selectedAccount.currentBalance)}
                         </p>
@@ -298,19 +298,19 @@ export default function AccountsPage() {
                   </div>
                   
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="bg-green-900/20 border border-green-800 rounded-lg p-4 text-center">
-                      <p className="text-green-400 text-sm font-medium">Total Income</p>
-                      <p className="text-xl font-bold text-green-300">{formatCurrency(selectedAccount.totalIncome)}</p>
+                    <div className="bg-income/15 border border-income/40 rounded-lg p-4 text-center">
+                      <p className="text-income text-sm font-medium">Total Income</p>
+                      <p className="text-xl font-bold text-income">{formatCurrency(selectedAccount.totalIncome)}</p>
                     </div>
                     
-                    <div className="bg-red-900/20 border border-red-800 rounded-lg p-4 text-center">
-                      <p className="text-red-400 text-sm font-medium">Total Expenses</p>
-                      <p className="text-xl font-bold text-red-300">{formatCurrency(selectedAccount.totalExpenses)}</p>
+                    <div className="bg-expense/15 border border-expense/40 rounded-lg p-4 text-center">
+                      <p className="text-expense text-sm font-medium">Total Expenses</p>
+                      <p className="text-xl font-bold text-expense">{formatCurrency(selectedAccount.totalExpenses)}</p>
                     </div>
                     
-                    <div className="bg-blue-900/20 border border-blue-800 rounded-lg p-4 text-center">
-                      <p className="text-blue-400 text-sm font-medium">Transactions</p>
-                      <p className="text-xl font-bold text-blue-300">{selectedAccount.transactionCount}</p>
+                    <div className="bg-brand/10 border border-brand/40 rounded-lg p-4 text-center">
+                      <p className="text-brand text-sm font-medium">Transactions</p>
+                      <p className="text-xl font-bold text-brand">{selectedAccount.transactionCount}</p>
                     </div>
                     
                     <div className="bg-purple-900/20 border border-purple-800 rounded-lg p-4 text-center">
@@ -414,7 +414,7 @@ export default function AccountsPage() {
               {/* Header */}
               <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-border">
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-blue-500/15 text-blue-500">
+                  <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-brand/15 text-brand">
                     <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <circle cx="12" cy="12" r="3" />
                       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
@@ -452,7 +452,7 @@ export default function AccountsPage() {
                     value={settingsForm.name ?? ''}
                     onChange={(e) => setSettingsForm({ ...settingsForm, name: e.target.value })}
                     placeholder="Enter account name"
-                    className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                   />
                 </div>
 
@@ -460,7 +460,7 @@ export default function AccountsPage() {
                   <label className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground mb-1.5">
                     <span className="text-muted-foreground">@</span> Handle
                   </label>
-                  <div className="flex items-center bg-input border border-border rounded-lg px-3 focus-within:ring-2 focus-within:ring-blue-500">
+                  <div className="flex items-center bg-input border border-border rounded-lg px-3 focus-within:ring-2 focus-within:ring-brand">
                     <span className="text-muted-foreground">@</span>
                     <input
                       type="text"
@@ -493,7 +493,7 @@ export default function AccountsPage() {
                     value={settingsForm.description ?? ''}
                     onChange={(e) => setSettingsForm({ ...settingsForm, description: e.target.value })}
                     placeholder="Enter description (optional)"
-                    className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                   />
                 </div>
 
@@ -514,7 +514,7 @@ export default function AccountsPage() {
                         onClick={() => setSettingsForm({ ...settingsForm, mode: m.value })}
                         className={`text-left rounded-lg border p-3 transition-colors ${
                           (settingsForm.mode ?? selectedAccount.mode) === m.value
-                            ? 'border-blue-500 bg-blue-500/10'
+                            ? 'border-brand bg-brand/10'
                             : 'border-border bg-input hover:bg-accent'
                         }`}
                       >
@@ -539,7 +539,7 @@ export default function AccountsPage() {
                   <select
                     value={settingsForm.type ?? selectedAccount.type}
                     onChange={(e) => setSettingsForm({ ...settingsForm, type: e.target.value as AccountType })}
-                    className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                   >
                     {ACCOUNT_TYPES.map((type) => (
                       <option key={type.value} value={type.value}>
@@ -575,7 +575,7 @@ export default function AccountsPage() {
                 <button
                   onClick={saveSettings}
                   disabled={savingSettings || !settingsForm.name?.trim()}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-muted disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                  className="flex-1 bg-brand hover:opacity-90 disabled:bg-muted disabled:cursor-not-allowed text-brand-foreground px-4 py-2 rounded-lg font-medium transition-colors"
                 >
                   {savingSettings ? 'Saving…' : 'Save Changes'}
                 </button>
@@ -600,7 +600,7 @@ export default function AccountsPage() {
                     value={newAccount.name}
                     onChange={(e) => setNewAccount({ ...newAccount, name: e.target.value })}
                     placeholder="Enter account name"
-                    className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-blue-500"
+                    className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-brand"
                   />
                 </div>
                 
@@ -608,7 +608,7 @@ export default function AccountsPage() {
                   <label className="block text-sm font-medium text-muted-foreground mb-1">
                     Handle
                   </label>
-                  <div className="flex items-center bg-input border border-border rounded-lg px-3 focus-within:border-blue-500">
+                  <div className="flex items-center bg-input border border-border rounded-lg px-3 focus-within:border-brand">
                     <span className="text-muted-foreground">@</span>
                     <input
                       type="text"
@@ -637,7 +637,7 @@ export default function AccountsPage() {
                     value={newAccount.description}
                     onChange={(e) => setNewAccount({ ...newAccount, description: e.target.value })}
                     placeholder="Enter description (optional)"
-                    className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-blue-500"
+                    className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-brand"
                   />
                 </div>
                 
@@ -653,7 +653,7 @@ export default function AccountsPage() {
                         onClick={() => setNewAccount({ ...newAccount, mode: m.value })}
                         className={`text-left rounded-lg border p-3 transition-colors ${
                           (newAccount.mode ?? 'PERSONAL') === m.value
-                            ? 'border-blue-500 bg-blue-500/10'
+                            ? 'border-brand bg-brand/10'
                             : 'border-border bg-input hover:bg-accent'
                         }`}
                       >
@@ -671,7 +671,7 @@ export default function AccountsPage() {
                   <select
                     value={newAccount.type}
                     onChange={(e) => setNewAccount({ ...newAccount, type: e.target.value as AccountType })}
-                    className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-blue-500"
+                    className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-brand"
                   >
                     {ACCOUNT_TYPES.map((type) => (
                       <option key={type.value} value={type.value}>
@@ -693,7 +693,7 @@ export default function AccountsPage() {
                 <button
                   onClick={createAccount}
                   disabled={creating || !newAccount.name.trim()}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-muted disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg transition-colors"
+                  className="flex-1 bg-brand hover:opacity-90 disabled:bg-muted disabled:cursor-not-allowed text-brand-foreground px-4 py-2 rounded-lg transition-colors"
                 >
                   {creating ? 'Creating...' : 'Create Account'}
                 </button>

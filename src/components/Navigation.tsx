@@ -190,7 +190,7 @@ export default function Navigation({ currentUser: currentUserProp, permissions: 
     if (count <= 0) return null
     return (
       <span
-        className={`${className} inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full bg-red-600 text-white text-xs font-semibold`}
+        className={`${className} inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full bg-expense text-white text-xs font-semibold`}
       >
         {count}
       </span>
@@ -273,6 +273,14 @@ export default function Navigation({ currentUser: currentUserProp, permissions: 
                     <span className="max-w-[10rem] truncate font-medium">{activeAccount.name}</span>
                     <span aria-hidden="true">⇅</span>
                   </button>
+                )}
+                {!isBusiness && (
+                  <Link
+                    href="/entries?new=1"
+                    className="mr-4 inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-brand px-4 py-1.5 text-sm font-semibold text-brand-foreground shadow-[0_4px_14px_-4px_var(--brand)] hover:opacity-90 transition-opacity"
+                  >
+                    <span className="text-base leading-none">＋</span> Add entry
+                  </Link>
                 )}
                 <div className="mr-4">
                   <NotificationBell />

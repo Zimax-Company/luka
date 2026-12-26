@@ -185,7 +185,7 @@ function SearchableCategorySelect({
         id={id}
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2 bg-input border border-border rounded-lg text-left text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="w-full flex items-center justify-between gap-2 px-3 py-2 bg-input border border-border rounded-lg text-left text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
       >
         <span className={selected ? 'text-foreground truncate' : 'text-muted-foreground'}>
           {selected ? `${selected.name} (${selected.type})` : 'Select a category'}
@@ -224,7 +224,7 @@ function SearchableCategorySelect({
                     }`}
                   >
                     <span className="truncate">{c.name}</span>
-                    <span className={`text-xs shrink-0 ${c.type === 'INCOME' ? 'text-green-500' : 'text-red-500'}`}>
+                    <span className={`text-xs shrink-0 ${c.type === 'INCOME' ? 'text-income' : 'text-expense'}`}>
                       {c.type}
                     </span>
                   </button>
@@ -691,6 +691,12 @@ export default function EntriesPage() {
   // Deep-link support: /entries?categoryId=&year=&month= prefilters the list
   // (from Reports "spending by category"); /entries?entry=<id> opens that entry
   // (from an in-app notification).
+  // /entries?new=1 (the top bar's "+ Add entry") opens a blank form, also
+  // when the button is clicked while already on this page.
+  const wantsNew = searchParams?.get('new') === '1';
+  useEffect(() => {
+    if (wantsNew) setShowForm(true);
+  }, [wantsNew]);
   const initedFromUrl = useRef(false);
   useEffect(() => {
     if (initedFromUrl.current || !searchParams) return;
@@ -793,11 +799,11 @@ export default function EntriesPage() {
 
       {/* Error Display */}
       {error && (
-        <div className="mb-6 p-4 bg-red-900/50 border border-red-700 rounded-lg text-red-300">
+        <div className="mb-6 p-4 bg-expense/15 border border-expense/40 rounded-lg text-expense">
           {error}
           <button 
             onClick={() => setError(null)}
-            className="ml-2 text-red-400 hover:text-red-200"
+            className="ml-2 text-expense hover:text-expense"
           >
             ×
           </button>
@@ -812,7 +818,7 @@ export default function EntriesPage() {
               <span className="text-2xl">💰</span>
               <h3 className="text-lg font-semibold text-foreground">Total Income</h3>
             </div>
-            <p className="text-3xl font-bold text-green-400">{formatCurrency(summary.totals.income)}</p>
+            <p className="text-3xl font-bold text-income">{formatCurrency(summary.totals.income)}</p>
             <p className="text-sm text-muted-foreground">{summary.statistics.incomeTransactions} entries</p>
           </div>
 
@@ -821,7 +827,7 @@ export default function EntriesPage() {
               <span className="text-2xl">💳</span>
               <h3 className="text-lg font-semibold text-foreground">Total Expenses</h3>
             </div>
-            <p className="text-3xl font-bold text-red-400">{formatCurrency(summary.totals.expenses)}</p>
+            <p className="text-3xl font-bold text-expense">{formatCurrency(summary.totals.expenses)}</p>
             <p className="text-sm text-muted-foreground">{summary.statistics.expenseTransactions} entries</p>
           </div>
 
@@ -830,7 +836,7 @@ export default function EntriesPage() {
               <span className="text-2xl">📈</span>
               <h3 className="text-lg font-semibold text-foreground">Net Total</h3>
             </div>
-            <p className={`text-3xl font-bold ${summary.totals.net >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+            <p className={`text-3xl font-bold ${summary.totals.net >= 0 ? 'text-income' : 'text-expense'}`}>
               {formatCurrency(summary.totals.net)}
             </p>
             <p className="text-sm text-muted-foreground">Average: {formatCurrency(summary.statistics.avgTransactionAmount)}</p>
@@ -841,7 +847,7 @@ export default function EntriesPage() {
               <span className="text-2xl">📊</span>
               <h3 className="text-lg font-semibold text-foreground">Total Entries</h3>
             </div>
-            <p className="text-3xl font-bold text-blue-400">{summary.statistics.totalTransactions}</p>
+            <p className="text-3xl font-bold text-brand">{summary.statistics.totalTransactions}</p>
             <p className="text-sm text-muted-foreground">Last: {formatDate(summary.statistics.lastTransactionDate)}</p>
           </div>
         </div>
@@ -861,14 +867,14 @@ export default function EntriesPage() {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search notes & categories…"
-              className="w-full md:w-64 px-3 py-2 bg-input border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full md:w-64 px-3 py-2 bg-input border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </form>
 
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
           >
             <option value="">All Categories</option>
             {categories.map((category) => (
@@ -881,7 +887,7 @@ export default function EntriesPage() {
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
           >
             <option value="">All Types</option>
             <option value="INCOME">Income Only</option>
@@ -891,7 +897,7 @@ export default function EntriesPage() {
           <select
             value={filterYear}
             onChange={(e) => setFilterYear(e.target.value)}
-            className="px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
           >
             <option value="">All Years</option>
             <option value="2024">2024</option>
@@ -903,7 +909,7 @@ export default function EntriesPage() {
           <select
             value={filterMonth}
             onChange={(e) => setFilterMonth(e.target.value)}
-            className="px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
           >
             <option value="">All Months</option>
             <option value="01">January</option>
@@ -940,7 +946,7 @@ export default function EntriesPage() {
 
         <button
           onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2"
+          className="px-4 py-2 bg-brand hover:opacity-90 text-brand-foreground rounded-lg font-medium transition-colors flex items-center gap-2"
         >
           <span className="text-lg">+</span>
           Add Entry
@@ -954,7 +960,7 @@ export default function EntriesPage() {
             {/* Header */}
             <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-border">
               <div className="flex items-center gap-3">
-                <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-blue-500/15 text-blue-500">
+                <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-brand/15 text-brand">
                   {editingTransaction ? <EditIcon className="w-5 h-5" /> : <PlusCircleIcon className="w-5 h-5" />}
                 </div>
                 <div>
@@ -986,7 +992,7 @@ export default function EntriesPage() {
                   <select
                     value={formData.accountId}
                     onChange={(e) => setFormData(prev => ({ ...prev, accountId: e.target.value }))}
-                    className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                     required
                   >
                     <option value="">Select an account</option>
@@ -1007,7 +1013,7 @@ export default function EntriesPage() {
                       type="date"
                       value={formData.date}
                       onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
-                      className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                       required
                     />
                   </div>
@@ -1021,7 +1027,7 @@ export default function EntriesPage() {
                       inputMode="decimal"
                       value={formData.amount}
                       onChange={(e) => setFormData(prev => ({ ...prev, amount: formatAmountInput(e.target.value) }))}
-                      className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                       placeholder="0.00 NGN"
                       required
                     />
@@ -1050,7 +1056,7 @@ export default function EntriesPage() {
                     type="text"
                     value={formData.note}
                     onChange={(e) => setFormData(prev => ({ ...prev, note: e.target.value }))}
-                    className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                     placeholder="Enter note (optional)"
                   />
                   {detailSuggestions.notes.length > 0 && (
@@ -1075,7 +1081,7 @@ export default function EntriesPage() {
                       <TagIcon className="w-4 h-4" /> Category
                     </label>
                     {!editingTransaction && categoryAutoFilled && !categoryTouched && (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-500/15 text-blue-500">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-brand/15 text-brand">
                         ✨ Suggested
                       </span>
                     )}
@@ -1088,7 +1094,7 @@ export default function EntriesPage() {
                       <button
                         type="button"
                         onClick={() => applySuggestion(suggestions[0])}
-                        className="mb-2 inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 transition-colors"
+                        className="mb-2 inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-brand/10 text-brand hover:bg-brand/20 transition-colors"
                       >
                         ✨ Suggested: {suggestions[0].categoryName}
                       </button>
@@ -1130,7 +1136,7 @@ export default function EntriesPage() {
                           key={ci.id}
                           type="button"
                           onClick={() => addItem(ci)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-brand/10 text-brand hover:bg-brand/20 transition-colors"
                         >
                           + {ci.name}
                         </button>
@@ -1156,7 +1162,7 @@ export default function EntriesPage() {
                               updateItem(idx, { name, categoryItemId: match?.id ?? null });
                             }}
                             placeholder="Item name"
-                            className="flex-1 min-w-0 px-3 py-2 bg-input border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="flex-1 min-w-0 px-3 py-2 bg-input border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                           />
                           <datalist id={`catalog-${idx}`}>
                             {catalogItems.map((ci) => (
@@ -1169,13 +1175,13 @@ export default function EntriesPage() {
                             value={item.amount}
                             onChange={(e) => updateItem(idx, { amount: formatAmountInput(e.target.value) })}
                             placeholder="0.00"
-                            className="w-28 px-3 py-2 bg-input border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-28 px-3 py-2 bg-input border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                           />
                           <button
                             type="button"
                             onClick={() => removeItem(idx)}
                             aria-label="Remove item"
-                            className="p-2 text-muted-foreground hover:text-red-400 hover:bg-red-900/20 rounded-lg transition-colors shrink-0"
+                            className="p-2 text-muted-foreground hover:text-expense hover:bg-expense/15 rounded-lg transition-colors shrink-0"
                           >
                             <CloseIcon className="w-4 h-4" />
                           </button>
@@ -1189,7 +1195,7 @@ export default function EntriesPage() {
                       <span className="text-muted-foreground">
                         Total <span className="font-medium text-foreground">{formatCurrency(itemsTotal)}</span>
                       </span>
-                      <span className={itemsExceed ? 'text-red-400 font-medium' : 'text-muted-foreground'}>
+                      <span className={itemsExceed ? 'text-expense font-medium' : 'text-muted-foreground'}>
                         {itemsExceed
                           ? `Over by ${formatCurrency(Math.abs(itemsRemaining))}`
                           : `Remaining ${formatCurrency(itemsRemaining)}`}
@@ -1205,7 +1211,7 @@ export default function EntriesPage() {
                       <WalletIcon className="w-4 h-4" /> Post to account (@handle)
                       <span className="text-xs text-muted-foreground/70">optional</span>
                     </label>
-                    <div className="flex items-center bg-input border border-border rounded-lg px-3 focus-within:ring-2 focus-within:ring-blue-500">
+                    <div className="flex items-center bg-input border border-border rounded-lg px-3 focus-within:ring-2 focus-within:ring-brand">
                       <span className="text-muted-foreground">@</span>
                       <input
                         type="text"
@@ -1225,7 +1231,7 @@ export default function EntriesPage() {
                         {resolving ? (
                           <span className="text-muted-foreground">Checking…</span>
                         ) : resolvedRecipient ? (
-                          <span className="text-green-400">→ {resolvedRecipient.name.toUpperCase()}</span>
+                          <span className="text-income">→ {resolvedRecipient.name.toUpperCase()}</span>
                         ) : resolveChecked ? (
                           <span className="text-muted-foreground">No account found for that handle</span>
                         ) : null}
@@ -1252,7 +1258,7 @@ export default function EntriesPage() {
                 <button
                   type="submit"
                   disabled={transferBlocked || itemsExceed}
-                  className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-muted disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors"
+                  className="flex-1 px-4 py-2 bg-brand hover:opacity-90 disabled:bg-muted disabled:cursor-not-allowed text-brand-foreground rounded-lg font-medium transition-colors"
                 >
                   {isTransfer ? 'Post to account' : editingTransaction ? 'Update' : 'Create'}
                 </button>
@@ -1275,7 +1281,7 @@ export default function EntriesPage() {
             <p className="text-muted-foreground mb-4">Start by adding your first entry</p>
             <button
               onClick={() => setShowForm(true)}
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+              className="px-4 py-2 bg-brand hover:opacity-90 text-brand-foreground rounded-lg font-medium transition-colors"
             >
               Add Entry
             </button>
@@ -1314,14 +1320,14 @@ export default function EntriesPage() {
                     <td className="px-6 py-4 whitespace-nowrap text-sm">
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                         transaction.category.type === 'INCOME' 
-                          ? 'bg-green-900/50 text-green-300' 
-                          : 'bg-red-900/50 text-red-300'
+                          ? 'bg-income/15 text-income' 
+                          : 'bg-expense/15 text-expense'
                       }`}>
                         {transaction.category.name}
                       </span>
                     </td>
                     <td className={`px-6 py-4 whitespace-nowrap text-sm text-right font-medium ${
-                      transaction.category.type === 'INCOME' ? 'text-green-400' : 'text-red-400'
+                      transaction.category.type === 'INCOME' ? 'text-income' : 'text-expense'
                     }`}>
                       {transaction.category.type === 'INCOME' ? '+' : '-'}
                       {formatCurrency(Math.abs(transaction.amount))}
@@ -1329,13 +1335,13 @@ export default function EntriesPage() {
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm space-x-2">
                       <button
                         onClick={() => handleEdit(transaction)}
-                        className="text-blue-400 hover:text-blue-300"
+                        className="text-brand hover:text-brand"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => handleDelete(transaction.id)}
-                        className="text-red-400 hover:text-red-300"
+                        className="text-expense hover:text-expense"
                       >
                         Delete
                       </button>

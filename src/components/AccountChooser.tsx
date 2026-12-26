@@ -52,7 +52,7 @@ export default function AccountChooser() {
             </p>
             <Link
               href="/accounts"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-brand hover:opacity-90 text-brand-foreground rounded-lg font-medium transition-colors"
             >
               ➕ New account
             </Link>
@@ -67,7 +67,7 @@ export default function AccountChooser() {
                   onClick={() => chooseAccount(account.id)}
                   className={`group text-left rounded-2xl border p-6 transition-all hover:-translate-y-0.5 ${
                     isLast
-                      ? 'border-blue-500 bg-blue-500/10 ring-2 ring-blue-500/40'
+                      ? 'border-brand bg-brand/10 ring-2 ring-brand/40'
                       : 'border-border bg-card hover:bg-accent'
                   }`}
                 >
@@ -77,7 +77,7 @@ export default function AccountChooser() {
                       className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
                         account.mode === 'BUSINESS'
                           ? 'bg-purple-500/15 text-purple-500'
-                          : 'bg-blue-500/15 text-blue-500'
+                          : 'bg-brand/15 text-brand'
                       }`}
                     >
                       {modeLabel(account)}
@@ -90,7 +90,7 @@ export default function AccountChooser() {
                     <p className="text-sm text-muted-foreground truncate">@{account.handle}</p>
                   )}
                   {isLast && (
-                    <p className="mt-3 text-xs font-medium text-blue-500">Last used</p>
+                    <p className="mt-3 text-xs font-medium text-brand">Last used</p>
                   )}
                 </button>
               );
@@ -99,7 +99,7 @@ export default function AccountChooser() {
             {/* New-account affordance */}
             <Link
               href="/accounts"
-              className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-6 text-center transition-colors hover:bg-accent hover:border-blue-500 min-h-[160px]"
+              className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-6 text-center transition-colors hover:bg-accent hover:border-brand min-h-[160px]"
             >
               <span className="text-4xl mb-2">➕</span>
               <span className="text-sm font-medium text-foreground">New account</span>

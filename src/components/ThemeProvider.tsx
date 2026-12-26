@@ -54,12 +54,12 @@ interface ThemeProviderProps {
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-  const [theme, setThemeState] = useState<Theme>('system');
+  const [theme, setThemeState] = useState<Theme>('dark');
   const [resolved, setResolved] = useState<Resolved>('dark');
 
   // Read persisted preference on mount.
   useEffect(() => {
-    let stored: Theme = 'system';
+    let stored: Theme = 'dark';
     try {
       const value = localStorage.getItem(STORAGE_KEY) as Theme | null;
       if (value === 'light' || value === 'dark' || value === 'system') {

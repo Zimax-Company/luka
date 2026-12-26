@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { BarChart, Bar, LineChart, Line, AreaChart, Area, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { format, startOfMonth, endOfMonth, startOfYear, endOfYear, parseISO, subMonths, eachMonthOfInterval } from 'date-fns';
 import { authFetch } from '@/lib/api';
+import InsightsPanel from '@/components/InsightsPanel';
+import { chartColor } from '@/components/ui/charts';
 
 interface Transaction {
   id: string;
@@ -65,9 +67,9 @@ interface TrendData {
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-const EXPENSE_COLORS = ['#ef4444', '#dc2626', '#b91c1c', '#991b1b', '#7f1d1d'];
-const INCOME_COLORS = ['#10b981', '#059669', '#047857', '#065f46', '#064e3b'];
-const YEAR_COLORS = ['#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6'];
+const EXPENSE_COLORS = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => chartColor(i - 1));
+const INCOME_COLORS = [4, 3, 8, 1, 5].map((i) => chartColor(i - 1));
+const YEAR_COLORS = [1, 3, 5, 7, 2].map((i) => chartColor(i - 1));
 
 export default function ReportsPage() {
   const router = useRouter();
@@ -343,170 +345,8 @@ export default function ReportsPage() {
       <div className="container mx-auto px-6 py-8 max-w-7xl">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2 text-foreground">📊 Financial Reports</h1>
-          <p className="text-muted-foreground">Comprehensive analysis of your financial data</p>
-        </div>
-
-        {/* Category Trend Explorer */}
-        <div className="mb-8 bg-card border border-border rounded-lg p-6">
-          <h2 className="text-xl font-semibold mb-4 text-foreground">📉 Category Trend</h2>
-
-          {/* Filter row */}
-          <div className="flex flex-wrap gap-4 mb-6">
-            <div>
-              <label className="block text-sm text-muted-foreground mb-1">Year</label>
-              <select
-                value={trendYear}
-                onChange={(e) => setTrendYear(parseInt(e.target.value, 10))}
-                className="bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-blue-500"
-              >
-                {trendYearOptions.map((y) => (
-                  <option key={y} value={y}>{y}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm text-muted-foreground mb-1">Category type</label>
-              <select
-                value={trendType}
-                onChange={(e) => {
-                  setTrendType(e.target.value as 'ALL' | 'INCOME' | 'EXPENSE');
-                  // Reset the category selection when the type changes.
-                  setTrendCategoryId('');
-                }}
-                className="bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-blue-500"
-              >
-                <option value="ALL">All</option>
-                <option value="INCOME">Income</option>
-                <option value="EXPENSE">Expense</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm text-muted-foreground mb-1">Category</label>
-              <select
-                value={trendCategoryId}
-                onChange={(e) => setTrendCategoryId(e.target.value)}
-                className="bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-blue-500"
-              >
-                <option value="">Select a category</option>
-                {filteredCategoryOptions.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Chart / empty state */}
-          {!trendCategoryId ? (
-            <div className="h-80 flex items-center justify-center text-center">
-              <div>
-                <span className="text-4xl mb-3 block">🔍</span>
-                <p className="text-muted-foreground">Select a category to see its monthly trend.</p>
-              </div>
-            </div>
-          ) : trendLoading ? (
-            <div className="h-80 flex items-center justify-center">
-              <p className="text-muted-foreground">Loading trend...</p>
-            </div>
-          ) : trendData ? (
-            <div>
-              <h3 className="text-lg font-medium mb-4 text-foreground">
-                {trendData.categoryName ?? 'Category'} — {trendData.year}
-              </h3>
-              <div className="h-80">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={trendData.points}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                    <XAxis dataKey="label" stroke="#9CA3AF" />
-                    <YAxis stroke="#9CA3AF" tickFormatter={(v: number) => formatCurrencyShort(v)} />
-                    <Tooltip
-                      formatter={(value: number) => formatCurrency(value)}
-                      labelStyle={{ color: '#000' }}
-                      contentStyle={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '8px' }}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="total"
-                      name={trendData.categoryName ?? 'Total'}
-                      stroke={trendData.categoryType === 'INCOME' ? '#10b981' : '#ef4444'}
-                      fill={trendData.categoryType === 'INCOME' ? '#10b981' : '#ef4444'}
-                      fillOpacity={0.15}
-                      strokeWidth={3}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          ) : (
-            <div className="h-80 flex items-center justify-center">
-              <p className="text-muted-foreground">No trend data available.</p>
-            </div>
-          )}
-        </div>
-
-        {/* Compare a category across years */}
-        <div className="mb-8 bg-card border border-border rounded-lg p-6">
-          <h2 className="text-xl font-semibold mb-4 text-foreground">📊 Compare across years</h2>
-          <div className="flex flex-wrap gap-4 mb-4">
-            <div>
-              <label className="block text-sm text-muted-foreground mb-1">Category</label>
-              <select
-                value={compareCategoryId}
-                onChange={(e) => setCompareCategoryId(e.target.value)}
-                className="px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">Select a category…</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name} ({c.type})</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {!compareCategoryId ? (
-            <div className="h-80 flex items-center justify-center">
-              <p className="text-muted-foreground">Pick a category to compare year over year.</p>
-            </div>
-          ) : compareData && compareData.years.length > 0 ? (
-            <div>
-              <div className="flex flex-wrap gap-4 mb-4">
-                {compareData.byYear.map((y) => (
-                  <div key={y.year} className="border border-border rounded-lg px-4 py-2">
-                    <div className="text-xs text-muted-foreground">{y.year}</div>
-                    <div className="text-lg font-semibold text-foreground">{formatCurrency(y.total)}</div>
-                  </div>
-                ))}
-              </div>
-              <div className="h-80">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={compareData.monthlySeries}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#33333333" />
-                    <XAxis dataKey="label" />
-                    <YAxis />
-                    <Tooltip formatter={(v: number) => formatCurrency(v)} />
-                    <Legend />
-                    {compareData.years.map((yr, i) => (
-                      <Line
-                        key={yr}
-                        type="monotone"
-                        dataKey={String(yr)}
-                        name={String(yr)}
-                        stroke={YEAR_COLORS[i % YEAR_COLORS.length]}
-                        strokeWidth={2}
-                        dot={false}
-                      />
-                    ))}
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          ) : (
-            <div className="h-80 flex items-center justify-center">
-              <p className="text-muted-foreground">No data for this category.</p>
-            </div>
-          )}
+          <h1 className="text-3xl font-bold mb-2 text-foreground">Insights</h1>
+          <p className="eyebrow">Where your money went, and how it moved</p>
         </div>
 
         {/* Date Range Filter */}
@@ -518,7 +358,7 @@ export default function ReportsPage() {
               onClick={() => setPredefinedPeriod('month')}
               className={`px-4 py-2 rounded-lg transition-colors ${
                 selectedPeriod === 'month'
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-brand text-brand-foreground'
                   : 'bg-muted text-muted-foreground hover:bg-accent'
               }`}
             >
@@ -528,7 +368,7 @@ export default function ReportsPage() {
               onClick={() => setPredefinedPeriod('quarter')}
               className={`px-4 py-2 rounded-lg transition-colors ${
                 selectedPeriod === 'quarter'
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-brand text-brand-foreground'
                   : 'bg-muted text-muted-foreground hover:bg-accent'
               }`}
             >
@@ -538,7 +378,7 @@ export default function ReportsPage() {
               onClick={() => setPredefinedPeriod('year')}
               className={`px-4 py-2 rounded-lg transition-colors ${
                 selectedPeriod === 'year'
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-brand text-brand-foreground'
                   : 'bg-muted text-muted-foreground hover:bg-accent'
               }`}
             >
@@ -556,7 +396,7 @@ export default function ReportsPage() {
                   setSelectedPeriod('custom');
                   setDateRange({ ...dateRange, startDate: e.target.value });
                 }}
-                className="bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-blue-500"
+                className="bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-brand"
               />
             </div>
             <div>
@@ -568,56 +408,19 @@ export default function ReportsPage() {
                   setSelectedPeriod('custom');
                   setDateRange({ ...dateRange, endDate: e.target.value });
                 }}
-                className="bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-blue-500"
+                className="bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-brand"
               />
             </div>
           </div>
         </div>
 
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-green-900/20 border border-green-800 rounded-lg p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-green-400 text-sm font-medium">Total Income</p>
-                <p className="text-2xl font-bold text-green-300">{formatCurrency(summary.totalIncome)}</p>
-              </div>
-              <span className="text-3xl">💰</span>
-            </div>
-          </div>
-          
-          <div className="bg-red-900/20 border border-red-800 rounded-lg p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-red-400 text-sm font-medium">Total Expenses</p>
-                <p className="text-2xl font-bold text-red-300">{formatCurrency(summary.totalExpense)}</p>
-              </div>
-              <span className="text-3xl">💸</span>
-            </div>
-          </div>
-          
-          <div className={`border rounded-lg p-6 ${netAmount >= 0 ? 'bg-green-900/20 border-green-800' : 'bg-red-900/20 border-red-800'}`}>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className={`text-sm font-medium ${netAmount >= 0 ? 'text-green-400' : 'text-red-400'}`}>Net Amount</p>
-                <p className={`text-2xl font-bold ${netAmount >= 0 ? 'text-green-300' : 'text-red-300'}`}>
-                  {formatCurrency(Math.abs(netAmount))}
-                </p>
-              </div>
-              <span className="text-3xl">{netAmount >= 0 ? '📈' : '📉'}</span>
-            </div>
-          </div>
-          
-          <div className="bg-blue-900/20 border border-blue-800 rounded-lg p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-blue-400 text-sm font-medium">Transactions</p>
-                <p className="text-2xl font-bold text-blue-300">{filteredTransactions.length}</p>
-              </div>
-              <span className="text-3xl">📋</span>
-            </div>
-          </div>
-        </div>
+        {/* Insights: dial, category movement, priciest day, small spends */}
+        <InsightsPanel
+          transactions={transactions}
+          startDate={dateRange.startDate}
+          endDate={dateRange.endDate}
+          formatCurrency={formatCurrency}
+        />
 
         {/* Charts Section */}
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 mb-8">
@@ -627,18 +430,18 @@ export default function ReportsPage() {
             <div className="h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={monthlyData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                  <XAxis dataKey="month" stroke="#9CA3AF" />
-                  <YAxis stroke="#9CA3AF" tickFormatter={formatCurrencyK} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-track)" />
+                  <XAxis dataKey="month" stroke="var(--muted-foreground)" />
+                  <YAxis stroke="var(--muted-foreground)" tickFormatter={formatCurrencyK} />
                   <Tooltip 
                     formatter={(value: number) => formatCurrency(value * 1000)}
                     labelStyle={{ color: '#000' }}
-                    contentStyle={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '8px' }}
+                    contentStyle={{ backgroundColor: 'var(--card)', border: '1px solid var(--border)', borderRadius: '12px', color: 'var(--foreground)' }}
                   />
                   <Legend />
-                  <Line type="monotone" dataKey="income" stroke="#10b981" strokeWidth={3} name="Income" />
-                  <Line type="monotone" dataKey="expense" stroke="#ef4444" strokeWidth={3} name="Expenses" />
-                  <Line type="monotone" dataKey="net" stroke="#3b82f6" strokeWidth={3} name="Net" />
+                  <Line isAnimationActive={false} type="monotone" dataKey="income" stroke="var(--income)" strokeWidth={3} name="Income" />
+                  <Line isAnimationActive={false} type="monotone" dataKey="expense" stroke="var(--expense)" strokeWidth={3} name="Expenses" />
+                  <Line isAnimationActive={false} type="monotone" dataKey="net" stroke="var(--brand)" strokeWidth={3} name="Net" />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -650,17 +453,17 @@ export default function ReportsPage() {
             <div className="h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={monthlyData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                  <XAxis dataKey="month" stroke="#9CA3AF" />
-                  <YAxis stroke="#9CA3AF" tickFormatter={formatCurrencyK} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-track)" />
+                  <XAxis dataKey="month" stroke="var(--muted-foreground)" />
+                  <YAxis stroke="var(--muted-foreground)" tickFormatter={formatCurrencyK} />
                   <Tooltip 
                     formatter={(value: number) => formatCurrency(value * 1000)}
                     labelStyle={{ color: '#000' }}
-                    contentStyle={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '8px' }}
+                    contentStyle={{ backgroundColor: 'var(--card)', border: '1px solid var(--border)', borderRadius: '12px', color: 'var(--foreground)' }}
                   />
                   <Legend />
-                  <Bar dataKey="income" fill="#10b981" name="Income" />
-                  <Bar dataKey="expense" fill="#ef4444" name="Expenses" />
+                  <Bar isAnimationActive={false} dataKey="income" fill="var(--income)" name="Income" />
+                  <Bar isAnimationActive={false} dataKey="expense" fill="var(--expense)" name="Expenses" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -676,14 +479,14 @@ export default function ReportsPage() {
               <div className="h-80">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie
+                    <Pie isAnimationActive={false}
                       data={expenseData}
                       cx="50%"
                       cy="50%"
                       labelLine={false}
                       label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
                       outerRadius={80}
-                      fill="#8884d8"
+                      fill="var(--chart-1)"
                       dataKey="value"
                     >
                       {expenseData.map((entry, index) => (
@@ -704,14 +507,14 @@ export default function ReportsPage() {
               <div className="h-80">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie
+                    <Pie isAnimationActive={false}
                       data={incomeData}
                       cx="50%"
                       cy="50%"
                       labelLine={false}
                       label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
                       outerRadius={80}
-                      fill="#8884d8"
+                      fill="var(--chart-1)"
                       dataKey="value"
                     >
                       {incomeData.map((entry, index) => (
@@ -768,8 +571,8 @@ export default function ReportsPage() {
                         <td className="py-2">
                           <span className={`px-2 py-1 rounded text-xs ${
                             category.type === 'INCOME'
-                              ? 'bg-green-900 text-green-300'
-                              : 'bg-red-900 text-red-300'
+                              ? 'bg-income/15 text-income'
+                              : 'bg-expense/15 text-expense'
                           }`}>
                             {category.type}
                           </span>
@@ -806,7 +609,7 @@ export default function ReportsPage() {
                           {transaction.note}
                         </td>
                         <td className={`py-2 text-right ${
-                          transaction.category.type === 'INCOME' ? 'text-green-400' : 'text-red-400'
+                          transaction.category.type === 'INCOME' ? 'text-income' : 'text-expense'
                         }`}>
                           {transaction.category.type === 'INCOME' ? '+' : '-'}{formatCurrency(transaction.amount)}
                         </td>
@@ -817,6 +620,168 @@ export default function ReportsPage() {
             </div>
           </div>
         </div>
+        {/* Category Trend Explorer */}
+        <div className="mb-8 bg-card border border-border rounded-lg p-6">
+          <h2 className="text-xl font-semibold mb-4 text-foreground">📉 Category Trend</h2>
+
+          {/* Filter row */}
+          <div className="flex flex-wrap gap-4 mb-6">
+            <div>
+              <label className="block text-sm text-muted-foreground mb-1">Year</label>
+              <select
+                value={trendYear}
+                onChange={(e) => setTrendYear(parseInt(e.target.value, 10))}
+                className="bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-brand"
+              >
+                {trendYearOptions.map((y) => (
+                  <option key={y} value={y}>{y}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm text-muted-foreground mb-1">Category type</label>
+              <select
+                value={trendType}
+                onChange={(e) => {
+                  setTrendType(e.target.value as 'ALL' | 'INCOME' | 'EXPENSE');
+                  // Reset the category selection when the type changes.
+                  setTrendCategoryId('');
+                }}
+                className="bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-brand"
+              >
+                <option value="ALL">All</option>
+                <option value="INCOME">Income</option>
+                <option value="EXPENSE">Expense</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm text-muted-foreground mb-1">Category</label>
+              <select
+                value={trendCategoryId}
+                onChange={(e) => setTrendCategoryId(e.target.value)}
+                className="bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-brand"
+              >
+                <option value="">Select a category</option>
+                {filteredCategoryOptions.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Chart / empty state */}
+          {!trendCategoryId ? (
+            <div className="h-80 flex items-center justify-center text-center">
+              <div>
+                <span className="text-4xl mb-3 block">🔍</span>
+                <p className="text-muted-foreground">Select a category to see its monthly trend.</p>
+              </div>
+            </div>
+          ) : trendLoading ? (
+            <div className="h-80 flex items-center justify-center">
+              <p className="text-muted-foreground">Loading trend...</p>
+            </div>
+          ) : trendData ? (
+            <div>
+              <h3 className="text-lg font-medium mb-4 text-foreground">
+                {trendData.categoryName ?? 'Category'} — {trendData.year}
+              </h3>
+              <div className="h-80">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={trendData.points}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-track)" />
+                    <XAxis dataKey="label" stroke="var(--muted-foreground)" />
+                    <YAxis stroke="var(--muted-foreground)" tickFormatter={(v: number) => formatCurrencyShort(v)} />
+                    <Tooltip
+                      formatter={(value: number) => formatCurrency(value)}
+                      labelStyle={{ color: '#000' }}
+                      contentStyle={{ backgroundColor: 'var(--card)', border: '1px solid var(--border)', borderRadius: '12px', color: 'var(--foreground)' }}
+                    />
+                    <Area isAnimationActive={false}
+                      type="monotone"
+                      dataKey="total"
+                      name={trendData.categoryName ?? 'Total'}
+                      stroke={trendData.categoryType === 'INCOME' ? 'var(--income)' : 'var(--expense)'}
+                      fill={trendData.categoryType === 'INCOME' ? 'var(--income)' : 'var(--expense)'}
+                      fillOpacity={0.15}
+                      strokeWidth={3}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          ) : (
+            <div className="h-80 flex items-center justify-center">
+              <p className="text-muted-foreground">No trend data available.</p>
+            </div>
+          )}
+        </div>
+
+        {/* Compare a category across years */}
+        <div className="mb-8 bg-card border border-border rounded-lg p-6">
+          <h2 className="text-xl font-semibold mb-4 text-foreground">📊 Compare across years</h2>
+          <div className="flex flex-wrap gap-4 mb-4">
+            <div>
+              <label className="block text-sm text-muted-foreground mb-1">Category</label>
+              <select
+                value={compareCategoryId}
+                onChange={(e) => setCompareCategoryId(e.target.value)}
+                className="px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
+              >
+                <option value="">Select a category…</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name} ({c.type})</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {!compareCategoryId ? (
+            <div className="h-80 flex items-center justify-center">
+              <p className="text-muted-foreground">Pick a category to compare year over year.</p>
+            </div>
+          ) : compareData && compareData.years.length > 0 ? (
+            <div>
+              <div className="flex flex-wrap gap-4 mb-4">
+                {compareData.byYear.map((y) => (
+                  <div key={y.year} className="border border-border rounded-lg px-4 py-2">
+                    <div className="text-xs text-muted-foreground">{y.year}</div>
+                    <div className="text-lg font-semibold text-foreground">{formatCurrency(y.total)}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="h-80">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={compareData.monthlySeries}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-track)" />
+                    <XAxis dataKey="label" />
+                    <YAxis />
+                    <Tooltip formatter={(v: number) => formatCurrency(v)} />
+                    <Legend />
+                    {compareData.years.map((yr, i) => (
+                      <Line isAnimationActive={false}
+                        key={yr}
+                        type="monotone"
+                        dataKey={String(yr)}
+                        name={String(yr)}
+                        stroke={YEAR_COLORS[i % YEAR_COLORS.length]}
+                        strokeWidth={2}
+                        dot={false}
+                      />
+                    ))}
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          ) : (
+            <div className="h-80 flex items-center justify-center">
+              <p className="text-muted-foreground">No data for this category.</p>
+            </div>
+          )}
+        </div>
+
       </div>
     </div>
   );

@@ -75,11 +75,11 @@ export default function AuditPage() {
   const actionBadgeClass = (action: string) => {
     switch (action?.toUpperCase()) {
       case 'CREATE':
-        return 'bg-green-900/50 text-green-300';
+        return 'bg-income/15 text-income';
       case 'UPDATE':
-        return 'bg-blue-900/50 text-blue-300';
+        return 'bg-brand/15 text-brand';
       case 'DELETE':
-        return 'bg-red-900/50 text-red-300';
+        return 'bg-expense/15 text-expense';
       default:
         return 'bg-muted text-muted-foreground';
     }
@@ -108,7 +108,7 @@ export default function AuditPage() {
       </div>
 
       {error && (
-        <div className="mb-6 p-4 bg-red-900/50 border border-red-700 rounded-lg text-red-300">
+        <div className="mb-6 p-4 bg-expense/15 border border-expense/40 rounded-lg text-expense">
           {error}
         </div>
       )}

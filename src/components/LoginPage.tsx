@@ -59,8 +59,8 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
           <h2 className="text-2xl font-bold mb-6 text-foreground">Sign In</h2>
           
           {error && (
-            <div className="bg-red-900/20 border border-red-500 rounded-lg p-4 mb-6">
-              <p className="text-red-400 text-sm">❌ {error}</p>
+            <div className="bg-expense/15 border border-expense/40 rounded-lg p-4 mb-6">
+              <p className="text-expense text-sm">❌ {error}</p>
             </div>
           )}
 
@@ -73,7 +73,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-blue-500 transition-colors"
+                className="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-brand transition-colors"
                 placeholder="Enter your email"
                 required
               />
@@ -87,7 +87,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-blue-500 transition-colors"
+                className="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-brand transition-colors"
                 placeholder="Enter your password"
                 required
               />
@@ -96,7 +96,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-muted text-white py-3 px-4 rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
+              className="w-full bg-brand hover:opacity-90 disabled:bg-muted text-brand-foreground py-3 px-4 rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
             >
               {loading ? (
                 <>

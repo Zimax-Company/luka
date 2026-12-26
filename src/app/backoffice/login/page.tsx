@@ -97,7 +97,7 @@ export default function BackofficeLogin() {
             placeholder="••••••••"
           />
 
-          {error ? <p className="mb-4 text-sm text-red-500">{error}</p> : null}
+          {error ? <p className="mb-4 text-sm text-expense">{error}</p> : null}
 
           <button
             type="submit"

@@ -63,8 +63,8 @@ export default function ChangePasswordForm() {
         <input type="password" value={confirm} onChange={e => setConfirm(e.target.value)} autoComplete="new-password" className={field} />
       </div>
 
-      {error ? <p className="text-sm text-red-500">{error}</p> : null}
-      {ok ? <p className="text-sm text-green-600">Password updated.</p> : null}
+      {error ? <p className="text-sm text-expense">{error}</p> : null}
+      {ok ? <p className="text-sm text-income">Password updated.</p> : null}
 
       <button
         type="submit"

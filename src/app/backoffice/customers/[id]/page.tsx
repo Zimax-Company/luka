@@ -73,7 +73,7 @@ export default function CustomerDetail({ params }: { params: Promise<{ id: strin
       </header>
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8">
-        {error ? <p className="text-red-500 text-sm">{error}</p> : null}
+        {error ? <p className="text-expense text-sm">{error}</p> : null}
         {!data && !error ? <p className="text-muted-foreground text-sm">Loading…</p> : null}
 
         {data ? (

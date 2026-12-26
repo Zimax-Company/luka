@@ -116,7 +116,7 @@ export default function BackofficeDashboard() {
           ))}
         </div>
 
-        {error ? <p className="text-red-500 text-sm mb-4">{error}</p> : null}
+        {error ? <p className="text-expense text-sm mb-4">{error}</p> : null}
 
         {rows === null && !error ? (
           <p className="text-muted-foreground text-sm">Loading…</p>
@@ -151,7 +151,7 @@ export default function BackofficeDashboard() {
                       <span
                         className={`inline-flex rounded-full px-2 py-0.5 text-xs ${
                           r.status === 'ACTIVE'
-                            ? 'bg-green-500/15 text-green-500'
+                            ? 'bg-income/15 text-income'
                             : 'bg-muted text-muted-foreground'
                         }`}
                       >

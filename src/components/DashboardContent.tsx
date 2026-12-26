@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { authFetch } from '@/lib/api';
+import { RingStat, SpokeDial, chartColor } from '@/components/ui/charts';
 
 interface DashboardSummary {
   year: number | 'all';
@@ -215,7 +216,7 @@ export default function DashboardContent() {
   const renderChangeBadge = (changePct: number | null) => {
     if (changePct === null) {
       return (
-        <span className="px-2 py-1 rounded text-xs font-medium bg-blue-500/15 text-blue-500">
+        <span className="px-2 py-1 rounded text-xs font-medium bg-brand/15 text-brand">
           New
         </span>
       );
@@ -223,14 +224,14 @@ export default function DashboardContent() {
     const rounded = Math.round(changePct);
     if (rounded > 0) {
       return (
-        <span className="px-2 py-1 rounded text-xs font-medium bg-green-500/15 text-green-500">
+        <span className="px-2 py-1 rounded text-xs font-medium bg-income/15 text-income">
           ▲ {rounded}%
         </span>
       );
     }
     if (rounded < 0) {
       return (
-        <span className="px-2 py-1 rounded text-xs font-medium bg-red-500/15 text-red-500">
+        <span className="px-2 py-1 rounded text-xs font-medium bg-expense/15 text-expense">
           ▼ {Math.abs(rounded)}%
         </span>
       );
@@ -253,19 +254,21 @@ export default function DashboardContent() {
   const yearOptions = Array.from(new Set([CURRENT_YEAR, ...availableYears])).sort((a, b) => b - a);
 
   const yearFilter = (
-    <div className="flex items-center gap-2">
-      <label htmlFor="year-filter" className="text-sm text-muted-foreground">Year</label>
-      <select
-        id="year-filter"
-        value={String(year)}
-        onChange={(e) => setYear(e.target.value === 'all' ? 'all' : parseInt(e.target.value, 10))}
-        className="bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none"
-      >
-        {yearOptions.map((y) => (
-          <option key={y} value={y}>{y}</option>
-        ))}
-        <option value="all">All years</option>
-      </select>
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Year">
+      {[...yearOptions.map((y) => ({ key: String(y), label: String(y), value: y as number | 'all' })), { key: 'all', label: 'All', value: 'all' as const }].map((opt) => {
+        const on = year === opt.value;
+        return (
+          <button
+            key={opt.key}
+            onClick={() => setYear(opt.value)}
+            className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-colors ${
+              on ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
     </div>
   );
 
@@ -284,8 +287,8 @@ export default function DashboardContent() {
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold mb-2 text-foreground">Dashboard</h1>
-          <p className="text-muted-foreground">
-            {year === 'all' ? 'All-time overview' : `Overview for ${year}`}
+          <p className="eyebrow mt-1">
+            {year === 'all' ? 'All-time overview' : `Overview · ${year}`}
           </p>
         </div>
         {yearFilter}
@@ -297,7 +300,7 @@ export default function DashboardContent() {
         const cta = firstUndone ? STEP_CTA[firstUndone.key] : undefined;
         const doneCount = onboarding.steps.filter((s) => s.done).length;
         return (
-          <div className="mb-8 rounded-xl border border-blue-500/30 bg-blue-500/5 p-6">
+          <div className="mb-8 rounded-xl border border-brand/30 bg-brand/5 p-6">
             <div className="flex items-start justify-between gap-4 mb-4">
               <div className="flex items-center gap-3">
                 <span className="text-2xl">👋</span>
@@ -322,7 +325,7 @@ export default function DashboardContent() {
                   <span
                     className={`flex items-center justify-center w-6 h-6 rounded-full shrink-0 ${
                       step.done
-                        ? 'bg-green-500/20 text-green-500'
+                        ? 'bg-income/20 text-income'
                         : 'border-2 border-border text-transparent'
                     }`}
                   >
@@ -340,7 +343,7 @@ export default function DashboardContent() {
             {cta && (
               <Link
                 href={cta.href}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-brand hover:opacity-90 text-brand-foreground rounded-lg text-sm font-medium transition-colors"
               >
                 {cta.label}
                 <span aria-hidden>→</span>
@@ -351,54 +354,122 @@ export default function DashboardContent() {
       })()}
 
       {error && (
-        <div className="mb-6 p-4 bg-red-900/50 border border-red-700 rounded-lg text-red-300">
+        <div className="mb-6 p-4 bg-expense/15 border border-expense/40 rounded-lg text-expense">
           {error}
         </div>
       )}
 
-      {/* Quick Stats */}
-      {summary && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="border border-border rounded-lg bg-card p-6">
-            <div className="flex items-center gap-3 mb-2">
-              <span className="text-2xl">💰</span>
-              <h3 className="text-lg font-semibold text-foreground">Total Income</h3>
-            </div>
-            <p className="text-3xl font-bold text-green-500">
-              {formatCurrency(summary.totals.income)}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {year === 'all' ? 'All years' : `Year ${year}`}
-            </p>
-          </div>
+      {/* Hero: spoke dial + headline figures */}
+      {summary && (() => {
+        const { income, expenses, net } = summary.totals;
+        const spend = Object.entries(summary.statistics.categoryBreakdown)
+          .filter(([, d]) => d.type === 'EXPENSE' && d.total > 0)
+          .sort((x, y) => y[1].total - x[1].total)
+          .map(([name, d], i) => ({ name, total: Math.abs(d.total), color: chartColor(i) }));
+        const kept = income > 0 ? net / income : 0;
+        const spent = income > 0 ? expenses / income : 0;
+        const top = spend[0];
+        const topShare = top && expenses > 0 ? top.total / expenses : 0;
+        const period = year === 'all' ? 'overall' : `in ${year}`;
+        const totalTx = summary.statistics.totalTransactions;
+        const insight =
+          income === 0 && expenses === 0
+            ? null
+            : expenses > income
+              ? `You've spent ${formatCurrency(expenses - income)} more than you earned ${period}.`
+              : top && topShare >= 0.25
+                ? `${top.name} is ${Math.round(topShare * 100)}% of your spending ${period}. Trimming it by 10% keeps ${formatCurrency(top.total * 0.1)} more.`
+                : income > 0
+                  ? `You've kept ${Math.round(kept * 100)}% of what came in ${period}. Nice.`
+                  : null;
+        return (
+          <>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+              <div className="border border-border rounded-lg bg-card p-6 flex flex-col items-center justify-center">
+                <SpokeDial
+                  size={300}
+                  segments={[
+                    ...(net > 0 ? [{ value: net, color: 'var(--income)' }] : []),
+                    ...spend.map((x) => ({ value: x.total, color: x.color })),
+                  ]}
+                  needle={income > 0 ? spent : undefined}
+                >
+                  <span className="eyebrow">Balance</span>
+                  <span className="text-2xl font-bold text-foreground tracking-tight mt-1">{formatCurrency(net)}</span>
+                  {income > 0 && (
+                    <span className={`text-xs font-bold mt-1 ${kept >= 0 ? 'text-income' : 'text-expense'}`}>
+                      {kept >= 0 ? '▲' : '▼'} {Math.abs(Math.round(kept * 100))}% kept
+                    </span>
+                  )}
+                </SpokeDial>
+                {income > 0 && <p className="text-xs text-muted-foreground mt-3">Needle: share of income spent</p>}
+              </div>
 
-          <div className="border border-border rounded-lg bg-card p-6">
-            <div className="flex items-center gap-3 mb-2">
-              <span className="text-2xl">💳</span>
-              <h3 className="text-lg font-semibold text-foreground">Total Expenses</h3>
-            </div>
-            <p className="text-3xl font-bold text-red-500">
-              {formatCurrency(summary.totals.expenses)}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {summary.statistics.expenseTransactions} entries
-            </p>
-          </div>
+              <div className="flex flex-col gap-6">
+                <div className="border border-border rounded-lg bg-card p-5 grid grid-cols-2 divide-x divide-border">
+                  <div className="flex items-center gap-3 pr-4">
+                    <span className="w-10 h-10 rounded-md bg-income/15 text-income flex items-center justify-center text-lg font-bold">↓</span>
+                    <div className="min-w-0">
+                      <p className="text-xs text-muted-foreground">Income</p>
+                      <p className="text-lg font-bold text-foreground truncate">{formatCurrency(income)}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 pl-4">
+                    <span className="w-10 h-10 rounded-md bg-expense/15 text-expense flex items-center justify-center text-lg font-bold">↑</span>
+                    <div className="min-w-0">
+                      <p className="text-xs text-muted-foreground">Spent</p>
+                      <p className="text-lg font-bold text-foreground truncate">{formatCurrency(expenses)}</p>
+                    </div>
+                  </div>
+                </div>
 
-          <div className="border border-border rounded-lg bg-card p-6">
-            <div className="flex items-center gap-3 mb-2">
-              <span className="text-2xl">📈</span>
-              <h3 className="text-lg font-semibold text-foreground">Net Savings</h3>
+                {insight && (
+                  <div className="border border-border rounded-lg bg-card p-5 flex gap-3">
+                    <span className="text-brand text-lg leading-6">✦</span>
+                    <p className="text-sm text-foreground leading-6">{insight}</p>
+                  </div>
+                )}
+
+                <div className="border border-border rounded-lg bg-card p-5 grid grid-cols-4 gap-2">
+                  <RingStat ratio={kept} label="Kept" color="var(--chart-1)" />
+                  <RingStat ratio={spent} label="Spent" color="var(--chart-2)" />
+                  <RingStat ratio={topShare} label="Top cat" color="var(--chart-3)" />
+                  <RingStat
+                    ratio={totalTx > 0 ? summary.statistics.expenseTransactions / totalTx : 0}
+                    label="Exp. entries"
+                    color="var(--chart-5)"
+                  />
+                </div>
+              </div>
             </div>
-            <p className={`text-3xl font-bold ${summary.totals.net >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-              {formatCurrency(summary.totals.net)}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {Math.round(((summary.totals.net / (summary.totals.income || 1)) * 100))}% savings rate
-            </p>
-          </div>
-        </div>
-      )}
+
+            {spend.length > 0 && (
+              <div className="mb-8">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="eyebrow">Spending by category</span>
+                  <Link href="/reports" className="text-sm text-muted-foreground hover:text-foreground">See all</Link>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                  {spend.slice(0, 6).map((x) => (
+                    <div key={x.name} className="border border-border rounded-md bg-card p-3 flex items-center gap-3">
+                      <span
+                        className="w-9 h-9 rounded-[10px] flex items-center justify-center text-sm font-extrabold shrink-0"
+                        style={{ background: x.color, color: '#0b0a09' }}
+                      >
+                        {x.name.charAt(0).toUpperCase()}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs text-muted-foreground truncate">{x.name}</p>
+                        <p className="text-sm font-bold text-foreground truncate">{formatCurrency(x.total)}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        );
+      })()}
 
       {/* Top categories vs last month — account-scoped, rendered as stat cards */}
       {accounts.length > 0 && (
@@ -439,7 +510,7 @@ export default function DashboardContent() {
                     <span className="text-2xl">{cat.type === 'INCOME' ? '💰' : '💳'}</span>
                     <h4 className="text-base font-semibold text-foreground truncate" title={cat.name}>{cat.name}</h4>
                   </div>
-                  <p className={`text-2xl font-bold ${cat.type === 'INCOME' ? 'text-green-500' : 'text-red-500'}`}>
+                  <p className={`text-2xl font-bold ${cat.type === 'INCOME' ? 'text-income' : 'text-expense'}`}>
                     {formatCurrency(Math.abs(cat.current))}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
@@ -498,7 +569,7 @@ export default function DashboardContent() {
             <h3 className="text-xl font-semibold text-foreground">Recent Activity</h3>
             <Link
               href="/entries"
-              className="text-blue-500 hover:opacity-80 text-sm"
+              className="text-brand hover:opacity-80 text-sm"
             >
               View All
             </Link>
@@ -510,27 +581,23 @@ export default function DashboardContent() {
               <p className="text-muted-foreground mb-4">No entries for this period</p>
               <Link
                 href="/entries"
-                className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+                className="inline-flex items-center px-4 py-2 bg-brand hover:opacity-90 text-brand-foreground rounded-lg font-medium transition-colors"
               >
                 Add First Entry
               </Link>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div>
               {recentTransactions.map((transaction) => (
-                <div key={transaction.id} className="flex items-center gap-3 p-3 rounded-lg bg-muted">
-                  <span className="text-lg">
-                    {transaction.category.type === 'INCOME' ? '💼' :
-                     transaction.category.name.toLowerCase().includes('food') ? '🍔' :
-                     transaction.category.name.toLowerCase().includes('transport') ? '⛽' : '💳'}
-                  </span>
+                <div key={transaction.id} className="flex items-center gap-3 py-3 border-b border-border last:border-0">
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${transaction.category.type === 'INCOME' ? 'bg-income' : 'bg-expense'}`} />
                   <div className="flex-1">
-                    <p className="text-foreground text-sm">{transaction.note}</p>
+                    <p className="text-foreground text-sm font-semibold">{transaction.note || transaction.category.name}</p>
                     <p className="text-muted-foreground text-xs">
                       {transaction.category.name} • {formatDate(transaction.date)}
                     </p>
                   </div>
-                  <span className={`font-medium ${transaction.category.type === 'INCOME' ? 'text-green-500' : 'text-red-500'}`}>
+                  <span className={`font-medium ${transaction.category.type === 'INCOME' ? 'text-income' : 'text-expense'}`}>
                     {transaction.category.type === 'INCOME' ? '+' : '-'}
                     {formatCurrency(Math.abs(transaction.amount))}
                   </span>
@@ -541,27 +608,6 @@ export default function DashboardContent() {
         </div>
       </div>
 
-      {/* Categories Overview */}
-      {summary && Object.keys(summary.statistics.categoryBreakdown).length > 0 && (
-        <div className="mt-6">
-          <div className="border border-border rounded-lg bg-card p-6">
-            <h3 className="text-xl font-semibold text-foreground mb-4">Category Overview</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {Object.entries(summary.statistics.categoryBreakdown).map(([category, data]) => (
-                <div key={category} className="flex items-center justify-between p-3 rounded-lg bg-muted">
-                  <div>
-                    <p className="text-foreground text-sm font-medium">{category}</p>
-                    <p className="text-muted-foreground text-xs">{data.count} entries</p>
-                  </div>
-                  <span className={`font-medium ${data.type === 'INCOME' ? 'text-green-500' : 'text-red-500'}`}>
-                    {formatCurrency(Math.abs(data.total))}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

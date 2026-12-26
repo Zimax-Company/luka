@@ -118,17 +118,17 @@ export default function AccountMembersModal({ accountId, accountName, onClose }:
             <div className="py-8 text-center text-muted-foreground">Loading members…</div>
           ) : error && !data ? (
             <div className="py-8 text-center">
-              <p className="text-sm text-red-500 mb-2">{error}</p>
+              <p className="text-sm text-expense mb-2">{error}</p>
               <button
                 onClick={fetchMembers}
-                className="text-xs text-blue-500 hover:text-blue-400 transition-colors"
+                className="text-xs text-brand hover:text-brand transition-colors"
               >
                 Retry
               </button>
             </div>
           ) : data ? (
             <>
-              {error && <p className="text-sm text-red-500">{error}</p>}
+              {error && <p className="text-sm text-expense">{error}</p>}
 
               {/* Members with explicit grants */}
               <div>
@@ -150,7 +150,7 @@ export default function AccountMembersModal({ accountId, accountName, onClose }:
                           <button
                             onClick={() => removeMember(m.id)}
                             disabled={busyUserId === m.id}
-                            className="flex-shrink-0 text-xs text-red-500 hover:text-red-400 disabled:text-muted-foreground disabled:cursor-not-allowed transition-colors"
+                            className="flex-shrink-0 text-xs text-expense hover:text-expense disabled:text-muted-foreground disabled:cursor-not-allowed transition-colors"
                           >
                             {busyUserId === m.id ? 'Removing…' : 'Remove'}
                           </button>
@@ -193,7 +193,7 @@ export default function AccountMembersModal({ accountId, accountName, onClose }:
                       <select
                         value={selectedCandidate}
                         onChange={(e) => setSelectedCandidate(e.target.value)}
-                        className="flex-1 bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-blue-500"
+                        className="flex-1 bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-brand"
                       >
                         <option value="">Select a user…</option>
                         {data.candidates.map((c) => (
@@ -205,7 +205,7 @@ export default function AccountMembersModal({ accountId, accountName, onClose }:
                       <button
                         onClick={addMember}
                         disabled={!selectedCandidate || adding}
-                        className="bg-blue-600 hover:bg-blue-700 disabled:bg-muted disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg text-sm transition-colors"
+                        className="bg-brand hover:opacity-90 disabled:bg-muted disabled:cursor-not-allowed text-brand-foreground px-4 py-2 rounded-lg text-sm transition-colors"
                       >
                         {adding ? 'Adding…' : 'Add'}
                       </button>

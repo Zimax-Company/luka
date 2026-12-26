@@ -235,7 +235,7 @@ export default function SchedulesPage() {
         </div>
         <button
           onClick={openCreate}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2"
+          className="px-4 py-2 bg-brand hover:opacity-90 text-brand-foreground rounded-lg font-medium transition-colors flex items-center gap-2"
         >
           <span className="text-lg">+</span>
           New Schedule
@@ -243,9 +243,9 @@ export default function SchedulesPage() {
       </div>
 
       {error && (
-        <div className="mb-6 p-4 bg-red-900/50 border border-red-700 rounded-lg text-red-300 flex items-center justify-between">
+        <div className="mb-6 p-4 bg-expense/15 border border-expense/40 rounded-lg text-expense flex items-center justify-between">
           <span>{error}</span>
-          <button onClick={() => setError(null)} className="ml-2 text-red-400 hover:text-red-200">
+          <button onClick={() => setError(null)} className="ml-2 text-expense hover:text-expense">
             ×
           </button>
         </div>
@@ -264,7 +264,7 @@ export default function SchedulesPage() {
           </p>
           <button
             onClick={openCreate}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+            className="px-4 py-2 bg-brand hover:opacity-90 text-brand-foreground rounded-lg font-medium transition-colors"
           >
             New Schedule
           </button>
@@ -288,8 +288,8 @@ export default function SchedulesPage() {
                       <span
                         className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
                           t.type === 'INCOME'
-                            ? 'bg-green-900/50 text-green-300'
-                            : 'bg-red-900/50 text-red-300'
+                            ? 'bg-income/15 text-income'
+                            : 'bg-expense/15 text-expense'
                         }`}
                       >
                         {t.categoryName || 'Category'}
@@ -343,7 +343,7 @@ export default function SchedulesPage() {
                   <button
                     onClick={() => deleteTemplate(t)}
                     disabled={busy}
-                    className="px-3 py-1.5 text-red-400 hover:text-red-300 rounded-lg text-sm font-medium transition-colors disabled:cursor-not-allowed"
+                    className="px-3 py-1.5 text-expense hover:text-expense rounded-lg text-sm font-medium transition-colors disabled:cursor-not-allowed"
                   >
                     Delete
                   </button>
@@ -371,7 +371,7 @@ export default function SchedulesPage() {
                     setForm((prev) => ({ ...prev, accountId: e.target.value, categoryId: '' }))
                   }
                   disabled={!!editingId}
-                  className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
+                  className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-brand disabled:opacity-60"
                   required
                 >
                   <option value="">Select an account</option>
@@ -389,7 +389,7 @@ export default function SchedulesPage() {
                   value={form.categoryId}
                   onChange={(e) => setForm((prev) => ({ ...prev, categoryId: e.target.value }))}
                   disabled={!!editingId}
-                  className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
+                  className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-brand disabled:opacity-60"
                   required
                 >
                   <option value="">Select a category</option>
@@ -406,7 +406,7 @@ export default function SchedulesPage() {
                 <select
                   value={form.cadence}
                   onChange={(e) => setForm((prev) => ({ ...prev, cadence: e.target.value as Cadence }))}
-                  className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                 >
                   {CADENCES.map((c) => (
                     <option key={c} value={c}>
@@ -427,7 +427,7 @@ export default function SchedulesPage() {
                     max={31}
                     value={form.dayOfMonth}
                     onChange={(e) => setForm((prev) => ({ ...prev, dayOfMonth: e.target.value }))}
-                    className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                   />
                 </div>
               )}
@@ -440,7 +440,7 @@ export default function SchedulesPage() {
                   <select
                     value={form.dayOfWeek}
                     onChange={(e) => setForm((prev) => ({ ...prev, dayOfWeek: e.target.value }))}
-                    className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                   >
                     {WEEKDAYS.map((d, i) => (
                       <option key={d} value={i}>
@@ -462,7 +462,7 @@ export default function SchedulesPage() {
                   value={form.amount}
                   onChange={(e) => setForm((prev) => ({ ...prev, amount: formatAmountInput(e.target.value) }))}
                   placeholder="Leave blank to confirm the amount each time"
-                  className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
 
@@ -473,7 +473,7 @@ export default function SchedulesPage() {
                   value={form.note}
                   onChange={(e) => setForm((prev) => ({ ...prev, note: e.target.value }))}
                   placeholder="Optional"
-                  className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
 
@@ -496,7 +496,7 @@ export default function SchedulesPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-muted disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors"
+                  className="flex-1 px-4 py-2 bg-brand hover:opacity-90 disabled:bg-muted disabled:cursor-not-allowed text-brand-foreground rounded-lg font-medium transition-colors"
                 >
                   {saving ? 'Saving…' : editingId ? 'Update' : 'Create'}
                 </button>

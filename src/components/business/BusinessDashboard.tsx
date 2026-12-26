@@ -60,7 +60,7 @@ export default function BusinessDashboard() {
       {/* Header */}
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-bold tracking-widest text-blue-500">BUSINESS</p>
+          <p className="text-xs font-bold tracking-widest text-brand">BUSINESS</p>
           <h1 className="text-3xl font-bold text-foreground">
             {activeAccount?.name ?? 'Business'}
           </h1>
@@ -77,7 +77,7 @@ export default function BusinessDashboard() {
       </div>
 
       {error && (
-        <div className="mb-6 p-4 bg-red-900/50 border border-red-700 rounded-lg text-red-300">
+        <div className="mb-6 p-4 bg-expense/15 border border-expense/40 rounded-lg text-expense">
           {error}
         </div>
       )}
@@ -96,13 +96,13 @@ export default function BusinessDashboard() {
                 <span className="text-2xl">🧾</span>
                 <h3 className="text-lg font-semibold text-foreground">Revenue</h3>
               </div>
-              <p className="text-3xl font-bold text-green-500">
+              <p className="text-3xl font-bold text-income">
                 {formatCurrency(pnl?.revenue ?? 0)}
               </p>
               <div className="mt-3 space-y-1 text-sm">
                 <div className="flex justify-between text-muted-foreground">
                   <span>Paid</span>
-                  <span className="text-green-500 font-medium">
+                  <span className="text-income font-medium">
                     {formatCurrency(pnl?.paidRevenue ?? 0)}
                   </span>
                 </div>
@@ -124,7 +124,7 @@ export default function BusinessDashboard() {
                 <span className="text-2xl">💸</span>
                 <h3 className="text-lg font-semibold text-foreground">Costs</h3>
               </div>
-              <p className="text-3xl font-bold text-red-500">
+              <p className="text-3xl font-bold text-expense">
                 {formatCurrency(pnl?.costs ?? 0)}
               </p>
               <p className="mt-3 text-sm text-muted-foreground">
@@ -138,7 +138,7 @@ export default function BusinessDashboard() {
                 <span className="text-2xl">📈</span>
                 <h3 className="text-lg font-semibold text-foreground">Profit / Loss</h3>
               </div>
-              <p className={`text-3xl font-bold ${profit >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+              <p className={`text-3xl font-bold ${profit >= 0 ? 'text-income' : 'text-expense'}`}>
                 {formatCurrency(profit)}
               </p>
               <p className="mt-3 text-sm text-muted-foreground">Revenue − Costs</p>

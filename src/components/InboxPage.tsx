@@ -192,15 +192,15 @@ export default function InboxPage() {
       </div>
 
       {toast && (
-        <div className="mb-6 p-4 bg-green-900/50 border border-green-700 rounded-lg text-green-300">
+        <div className="mb-6 p-4 bg-income/15 border border-income/40 rounded-lg text-income">
           {toast}
         </div>
       )}
 
       {error && (
-        <div className="mb-6 p-4 bg-red-900/50 border border-red-700 rounded-lg text-red-300 flex items-center justify-between">
+        <div className="mb-6 p-4 bg-expense/15 border border-expense/40 rounded-lg text-expense flex items-center justify-between">
           <span>{error}</span>
-          <button onClick={() => setError(null)} className="ml-2 text-red-400 hover:text-red-200">
+          <button onClick={() => setError(null)} className="ml-2 text-expense hover:text-expense">
             ×
           </button>
         </div>
@@ -234,8 +234,8 @@ export default function InboxPage() {
                   <span
                     className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
                       draft.type === 'INCOME'
-                        ? 'bg-green-900/50 text-green-300'
-                        : 'bg-red-900/50 text-red-300'
+                        ? 'bg-income/15 text-income'
+                        : 'bg-expense/15 text-expense'
                     }`}
                   >
                     {draft.type}
@@ -260,7 +260,7 @@ export default function InboxPage() {
                     <select
                       value={edit.categoryId}
                       onChange={(e) => setEdit(draft.id, { categoryId: e.target.value })}
-                      className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                     >
                       <option value="">Select a category</option>
                       {rowCategories.map((c) => (
@@ -273,7 +273,7 @@ export default function InboxPage() {
 
                   <div>
                     <label className="block text-xs font-medium text-muted-foreground mb-1">
-                      Amount{needsAmount && <span className="text-red-400"> *</span>}
+                      Amount{needsAmount && <span className="text-expense"> *</span>}
                     </label>
                     <input
                       type="text"
@@ -281,7 +281,7 @@ export default function InboxPage() {
                       value={edit.amount}
                       onChange={(e) => setEdit(draft.id, { amount: formatAmountInput(e.target.value) })}
                       placeholder={needsAmount ? 'Enter amount' : '0.00'}
-                      className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                     />
                   </div>
 
@@ -294,7 +294,7 @@ export default function InboxPage() {
                       value={edit.note}
                       onChange={(e) => setEdit(draft.id, { note: e.target.value })}
                       placeholder="Add a note (optional)"
-                      className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 bg-input border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                     />
                   </div>
                 </div>

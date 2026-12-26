@@ -15,7 +15,7 @@ const STATUS_OPTIONS: { value: OrderStatus; label: string }[] = [
 ];
 
 const STATUS_BADGE: Record<OrderStatus, string> = {
-  PAID: 'bg-green-500/15 text-green-500',
+  PAID: 'bg-income/15 text-income',
   PENDING: 'bg-yellow-500/15 text-yellow-500',
   CANCELLED: 'bg-muted-foreground/15 text-muted-foreground',
 };
@@ -134,7 +134,7 @@ export default function OrdersPage() {
         <p className="text-muted-foreground mb-6">
           Switch to a business account to record orders.
         </p>
-        <Link href="/" className="text-blue-500 hover:underline">
+        <Link href="/" className="text-brand hover:underline">
           ← Back to dashboard
         </Link>
       </div>
@@ -153,7 +153,7 @@ export default function OrdersPage() {
         {canEdit && (
           <button
             onClick={() => setShowForm((v) => !v)}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors flex items-center gap-2"
+            className="bg-brand hover:opacity-90 text-brand-foreground px-6 py-3 rounded-lg transition-colors flex items-center gap-2"
           >
             {showForm ? '✕ Close' : '➕ New Order'}
           </button>
@@ -172,7 +172,7 @@ export default function OrdersPage() {
                 value={amount}
                 onChange={(e) => setAmount(formatAmountInput(e.target.value))}
                 placeholder="0"
-                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
             <div>
@@ -181,7 +181,7 @@ export default function OrdersPage() {
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
             <div>
@@ -190,7 +190,7 @@ export default function OrdersPage() {
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="Optional"
-                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
             <div>
@@ -199,7 +199,7 @@ export default function OrdersPage() {
                 value={reference}
                 onChange={(e) => setReference(e.target.value)}
                 placeholder="Optional (e.g. invoice no.)"
-                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
             <div>
@@ -207,7 +207,7 @@ export default function OrdersPage() {
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as OrderStatus)}
-                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
               >
                 {STATUS_OPTIONS.map((s) => (
                   <option key={s.value} value={s.value}>{s.label}</option>
@@ -220,7 +220,7 @@ export default function OrdersPage() {
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Optional"
-                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
           </div>
@@ -235,7 +235,7 @@ export default function OrdersPage() {
             <button
               onClick={createOrder}
               disabled={saving || parseAmount(amount) <= 0}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-muted disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg transition-colors"
+              className="flex-1 bg-brand hover:opacity-90 disabled:bg-muted disabled:cursor-not-allowed text-brand-foreground px-4 py-2 rounded-lg transition-colors"
             >
               {saving ? 'Saving…' : 'Create Order'}
             </button>
@@ -284,7 +284,7 @@ export default function OrdersPage() {
                         <button
                           onClick={() => deleteOrder(order.id)}
                           disabled={deletingId === order.id}
-                          className="text-red-500 hover:text-red-400 text-sm disabled:opacity-50"
+                          className="text-expense hover:text-expense text-sm disabled:opacity-50"
                         >
                           {deletingId === order.id ? 'Deleting…' : 'Delete'}
                         </button>

@@ -116,7 +116,7 @@ export default function BackofficeAdmins() {
           </div>
         ) : null}
 
-        {error ? <p className="text-red-500 text-sm mb-4">{error}</p> : null}
+        {error ? <p className="text-expense text-sm mb-4">{error}</p> : null}
 
         <form onSubmit={create} className="rounded-xl border border-border bg-card p-5 mb-8 grid gap-4 sm:grid-cols-3">
           <div className="sm:col-span-1">
@@ -148,7 +148,7 @@ export default function BackofficeAdmins() {
               placeholder="••••••••"
             />
           </div>
-          {formError ? <p className="sm:col-span-3 text-sm text-red-500">{formError}</p> : null}
+          {formError ? <p className="sm:col-span-3 text-sm text-expense">{formError}</p> : null}
           <div className="sm:col-span-3">
             <button
               type="submit"
@@ -184,7 +184,7 @@ export default function BackofficeAdmins() {
                     <td className="px-4 py-3 text-right">
                       <button
                         onClick={() => remove(u.id, u.email)}
-                        className="text-sm text-red-500 hover:underline underline-offset-4"
+                        className="text-sm text-expense hover:underline underline-offset-4"
                       >
                         Remove
                       </button>
