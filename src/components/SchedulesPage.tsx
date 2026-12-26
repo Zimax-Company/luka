@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { authFetch } from '@/lib/api';
 import { Category } from '@/types/category';
 import { Account } from '@/types/account';
@@ -124,6 +125,26 @@ export default function SchedulesPage() {
     fetchRefData();
     fetchTemplates();
   }, [fetchRefData, fetchTemplates]);
+
+  // /schedules?new=1&accountId=…&categoryId=…&amount=…&note=…&day=… (from a
+  // "looks like a monthly bill" nudge) opens the create form filled in.
+  const searchParams = useSearchParams();
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (prefilled.current || searchParams?.get('new') !== '1') return;
+    prefilled.current = true;
+    const day = Number(searchParams.get('day'));
+    setEditingId(null);
+    setForm({
+      ...emptyForm,
+      accountId: searchParams.get('accountId') ?? '',
+      categoryId: searchParams.get('categoryId') ?? '',
+      amount: searchParams.get('amount') ? formatAmountInput(searchParams.get('amount')!) : '',
+      note: searchParams.get('note') ?? '',
+      dayOfMonth: day >= 1 && day <= 31 ? String(day) : '1',
+    });
+    setShowForm(true);
+  }, [searchParams]);
 
   const openCreate = () => {
     setEditingId(null);

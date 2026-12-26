@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { authFetch } from '@/lib/api';
 import { RingStat, SpokeDial, chartColor } from '@/components/ui/charts';
 import { ENTRIES_CHANGED, MicIcon, SparkIcon, openAskLuka } from '@/components/AskLuka';
+import NudgeCards from '@/components/NudgeCards';
 import { useAuth } from '@/contexts/AuthContext';
 import { useActiveAccount } from '@/contexts/ActiveAccountContext';
 
@@ -317,6 +318,8 @@ export default function DashboardContent() {
           <MicIcon className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
         </button>
       )}
+
+      {canAsk && <NudgeCards accountId={activeAccount?.id} />}
 
       {/* New-customer onboarding checklist */}
       {onboarding && !onboarding.complete && !onboarding.dismissed && (() => {
