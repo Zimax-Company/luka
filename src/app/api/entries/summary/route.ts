@@ -13,7 +13,11 @@ export async function GET(request: NextRequest) {
     const yearParam = searchParams.get('year');
 
     const accessibleIds = await getAccessibleAccountIds(await getActor(request));
-    const all = scopeByAccount(await PrismaEntryService.getAll(), accessibleIds);
+    // ?accountId=… scopes to one account (the mobile dashboard shows the active
+    // account); without it, every account the user can access is summed.
+    const accountId = searchParams.get('accountId');
+    const scopeIds = accountId ? accessibleIds.filter(id => id === accountId) : accessibleIds;
+    const all = scopeByAccount(await PrismaEntryService.getAll(), scopeIds);
 
     // Distinct years present in the data, newest first.
     const availableYears = Array.from(

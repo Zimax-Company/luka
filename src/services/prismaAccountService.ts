@@ -16,6 +16,25 @@ export class PrismaAccountService {
   //   BUSINESS → revenue − costs (Orders − Costs), matching the P&L. Business
   //     accounts have no entries, so summing entries always returned 0 — this is
   //     why the switcher showed 0 for business accounts.
+  // Current calendar year in Lagos time (the business timezone).
+  static currentYear(): number {
+    return Number(new Intl.DateTimeFormat('en', { timeZone: 'Africa/Lagos', year: 'numeric' }).format(new Date()));
+  }
+
+  // Net (income − expenses) for one calendar year. This is what the mobile
+  // dashboard shows by default, so the account switcher uses it too.
+  private static async calculateYearBalance(accountId: string, year: number): Promise<number> {
+    const start = new Date(Date.UTC(year, 0, 1));
+    const end = new Date(Date.UTC(year + 1, 0, 1));
+    const rows = await prisma.$queryRaw<Array<{ net: unknown }>>`
+      SELECT COALESCE(SUM(CASE WHEN c.type = 'INCOME' THEN t.amount ELSE -t.amount END), 0) AS net
+      FROM entries t
+      JOIN categories c ON t.category_id = c.id
+      WHERE t.account_id = ${accountId} AND t.date >= ${start} AND t.date < ${end}
+    `;
+    return Number(rows[0]?.net ?? 0);
+  }
+
   private static async calculateBalance(accountId: string, mode?: string): Promise<number> {
     if (mode === 'BUSINESS') {
       const [orders, costs] = await Promise.all([
@@ -58,6 +77,8 @@ export class PrismaAccountService {
     // Calculate balance for each account in real-time
     const accountsWithBalances = await Promise.all(result.map(async (account: any) => {
       const currentBalance = await this.calculateBalance(account.id, account.mode);
+      const yearBalance =
+        account.mode === 'BUSINESS' ? null : await this.calculateYearBalance(account.id, this.currentYear());
       
       return {
         id: account.id,
@@ -69,6 +90,8 @@ export class PrismaAccountService {
         type: account.type as AccountType,
         currency: account.currency,
         currentBalance: currentBalance,
+        yearBalance,
+        balanceYear: this.currentYear(),
         isActive: account.isActive,
         createdAt: account.createdAt.toISOString(),
         updatedAt: account.updatedAt.toISOString()
@@ -94,6 +117,8 @@ export class PrismaAccountService {
       
       // Calculate current balance in real-time
       const currentBalance = await this.calculateBalance(id, account.mode);
+      const yearBalance =
+        account.mode === 'BUSINESS' ? null : await this.calculateYearBalance(id, this.currentYear());
       
       return {
         id: account.id,
@@ -105,6 +130,8 @@ export class PrismaAccountService {
         type: account.type as AccountType,
         currency: account.currency,
         currentBalance: currentBalance,
+        yearBalance,
+        balanceYear: this.currentYear(),
         isActive: account.isActive,
         createdAt: account.createdAt.toISOString(),
         updatedAt: account.updatedAt.toISOString()
@@ -220,6 +247,8 @@ export class PrismaAccountService {
 
       // Calculate current balance in real-time
       const currentBalance = await this.calculateBalance(id, updatedAccount.mode);
+      const yearBalance =
+        updatedAccount.mode === 'BUSINESS' ? null : await this.calculateYearBalance(id, this.currentYear());
 
       return {
         id: updatedAccount.id,
@@ -231,6 +260,8 @@ export class PrismaAccountService {
         type: updatedAccount.type as AccountType,
         currency: updatedAccount.currency,
         currentBalance: currentBalance,
+        yearBalance,
+        balanceYear: this.currentYear(),
         isActive: updatedAccount.isActive,
         createdAt: updatedAccount.createdAt.toISOString(),
         updatedAt: updatedAccount.updatedAt.toISOString()
@@ -273,6 +304,8 @@ export class PrismaAccountService {
     // Calculate balance for each account in real-time
     const accountsWithBalances = await Promise.all(result.map(async (account: any) => {
       const currentBalance = await this.calculateBalance(account.id, account.mode);
+      const yearBalance =
+        account.mode === 'BUSINESS' ? null : await this.calculateYearBalance(account.id, this.currentYear());
       
       return {
         id: account.id,
@@ -284,6 +317,8 @@ export class PrismaAccountService {
         type: account.type as AccountType,
         currency: account.currency,
         currentBalance: currentBalance,
+        yearBalance,
+        balanceYear: this.currentYear(),
         isActive: account.isActive,
         createdAt: account.createdAt.toISOString(),
         updatedAt: account.updatedAt.toISOString()

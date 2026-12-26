@@ -11,6 +11,8 @@ export interface Account {
   type: AccountType;
   currency: string;
   currentBalance: number; // Calculated in real-time from transactions
+  yearBalance?: number | null; // Current-year net (personal accounts); null for business
+  balanceYear?: number; // The year yearBalance covers (Africa/Lagos)
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
