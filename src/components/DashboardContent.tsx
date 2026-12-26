@@ -97,7 +97,7 @@ export default function DashboardContent() {
   const [availableYears, setAvailableYears] = useState<number[]>([]);
   const [onboarding, setOnboarding] = useState<OnboardingState | null>(null);
   const { permissions } = useAuth();
-  const { activeAccount } = useActiveAccount();
+  const { activeAccount, activeAccountId } = useActiveAccount();
   const canAsk = !!permissions?.canCreateTransactions && activeAccount?.mode !== 'BUSINESS';
   // Reload figures after entries are added from Ask Luka.
   const [reloadKey, setReloadKey] = useState(0);
@@ -136,7 +136,10 @@ export default function DashboardContent() {
       try {
         setIsLoading(true);
 
-        const yearQuery = `year=${year}`;
+        // Scoped to the account the user chose (as on mobile); the header
+        // names it, so the figures must be that account's alone.
+        const scope = activeAccountId ? `&accountId=${encodeURIComponent(activeAccountId)}` : '';
+        const yearQuery = `year=${year}${scope}`;
         const [summaryResponse, transactionsResponse] = await Promise.all([
           authFetch(`/api/entries/summary?${yearQuery}`),
           authFetch(`/api/entries?limit=5&${yearQuery}`)
@@ -164,7 +167,7 @@ export default function DashboardContent() {
     };
 
     fetchData();
-  }, [year, reloadKey]);
+  }, [year, reloadKey, activeAccountId]);
 
   // Accounts are access-scoped by the API; load once and default to the first.
   useEffect(() => {
@@ -175,7 +178,12 @@ export default function DashboardContent() {
         if (data.success && Array.isArray(data.data)) {
           setAccounts(data.data);
           if (data.data.length > 0) {
-            setSelectedAccountId((prev) => prev || data.data[0].id);
+            // Start on the active account; still switchable in the card.
+            setSelectedAccountId(
+              (prev) =>
+                prev ||
+                (data.data.some((a: DashboardAccount) => a.id === activeAccountId) ? activeAccountId! : data.data[0].id)
+            );
           }
         }
       } catch {
