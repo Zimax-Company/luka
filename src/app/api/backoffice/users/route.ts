@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const existing = await prisma.backofficeUser.findUnique({ where: { email } });
+  const existing = await prisma.backofficeUser.findFirst({ where: { email: { equals: email, mode: 'insensitive' } } });
   if (existing) {
     return NextResponse.json({ success: false, error: 'Email already in use' }, { status: 409 });
   }

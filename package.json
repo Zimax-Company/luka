@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
-    "build:vercel": "prisma generate && next build",
+    "build": "prisma generate && prisma migrate deploy && next build",
+    "build:vercel": "prisma generate && prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "prisma migrate dev",
@@ -14,10 +14,8 @@
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
-    "migrate:status": "tsx migrate.ts status",
-    "migrate:run": "tsx migrate.ts migrate",
-    "migrate:rollback": "tsx migrate.ts rollback",
-    "migrate:make": "tsx migrate.ts make"
+    "db:migrate:status": "prisma migrate status",
+    "db:migrate:from-mysql": "tsx scripts/migrate-mysql-to-postgres.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -28,7 +26,6 @@
     "@radix-ui/react-slot": "^1.1.0",
     "date-fns": "^2.30.0",
     "google-auth-library": "^9.15.1",
-    "mysql2": "^3.9.1",
     "next": "16.1.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -42,6 +39,7 @@
     "autoprefixer": "^10.4.0",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
+    "mysql2": "^3.9.1",
     "postcss": "^8.4.0",
     "prisma": "^5.21.1",
     "tailwindcss": "^3.4.0",

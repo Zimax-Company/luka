@@ -8,7 +8,6 @@ export class PrismaAccountService {
   
   private static logDatabaseOperation(operation: string, details?: string) {
     console.log(`🏦 ACCOUNT DATABASE OPERATION: ${operation}`);
-    console.log(`📊 MySQL Database: luka_categories@localhost:3306`);
     if (details) console.log(`   Details: ${details}`);
   }
 
@@ -45,7 +44,7 @@ export class PrismaAccountService {
     return Number(balance.total_income) - Number(balance.total_expenses);
   }
 
-  // Get all accounts from MySQL database
+  // Get all accounts from the database
   static async getAll(): Promise<Account[]> {
     this.logDatabaseOperation('SELECT * FROM accounts WHERE is_active = TRUE ORDER BY created_at DESC');
     
@@ -79,7 +78,7 @@ export class PrismaAccountService {
     return accountsWithBalances;
   }
 
-  // Get account by ID from MySQL database
+  // Get account by ID from the database
   static async getById(id: string): Promise<Account | null> {
     this.logDatabaseOperation('SELECT * FROM accounts WHERE id = ? AND is_active = TRUE', `id=${id}`);
     
@@ -155,7 +154,7 @@ export class PrismaAccountService {
     };
   }
 
-  // Create new account in MySQL database
+  // Create new account in the database
   static async create(data: CreateAccountRequest): Promise<Account> {
     this.logDatabaseOperation('INSERT INTO accounts (name, type, currency) VALUES (?, ?, ?)', 
       `${data.name} (${data.type}) - ${data.currency}`);
@@ -200,7 +199,7 @@ export class PrismaAccountService {
     };
   }
 
-  // Update account in MySQL database
+  // Update account in the database
   static async update(id: string, data: UpdateAccountRequest): Promise<Account | null> {
     const updateFields = Object.keys(data).join(', ');
     this.logDatabaseOperation('UPDATE accounts SET updated_at = NOW() WHERE id = ?', `id=${id}, fields=[${updateFields}]`);

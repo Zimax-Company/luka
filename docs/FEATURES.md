@@ -3,12 +3,12 @@
 Living document of what has been built and what is planned. Update the **Status**
 column as work lands. Two repos:
 
-- **Web + API** — `luka` (Next.js 16 App Router + Prisma/MySQL on Vercel). This is
+- **Web + API** — `luka` (Next.js 16 App Router + Prisma/Postgres on Vercel). This is
   also the backend for mobile.
 - **Mobile** — `luka-mobile` (React Native 0.86, Android; TanStack Query, offline-first).
 
 Prod API: `https://luka-18dx.vercel.app`. DB migrations live in
-`src/lib/migrations.ts` (auto-run on deploy via `src/instrumentation.ts`). All
+`prisma/migrations/` (Prisma Migrate, applied by `prisma migrate deploy` in the build). All
 calendar logic is **Africa/Lagos** (UTC+1).
 
 ---

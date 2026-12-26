@@ -9,7 +9,7 @@ import { notifyEntryChange } from '@/lib/notify';
 import { invalidateCategoryModel } from '@/lib/categorizeStore';
 import { validateItems, replaceEntryItems } from '@/lib/entryItems';
 
-// Always use database service (we have MySQL running)
+// Always use database service (Postgres via Prisma)
 function getEntryService() {
   return PrismaEntryService;
 }

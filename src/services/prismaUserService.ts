@@ -7,11 +7,10 @@ export class PrismaUserService {
   
   private static logDatabaseOperation(operation: string, details?: string) {
     console.log(`👥 USER DATABASE OPERATION: ${operation}`);
-    console.log(`📊 MySQL Database: luka_categories@localhost:3306`);
     if (details) console.log(`   Details: ${details}`);
   }
 
-  // Get all users from MySQL database
+  // Get all users from the database
   static async getAll(): Promise<User[]> {
     this.logDatabaseOperation('SELECT * FROM users WHERE is_active = TRUE ORDER BY created_at DESC');
     
@@ -33,7 +32,7 @@ export class PrismaUserService {
     }));
   }
 
-  // Get user by ID from MySQL database
+  // Get user by ID from the database
   static async getById(id: string): Promise<User | null> {
     this.logDatabaseOperation('SELECT * FROM users WHERE id = ? AND is_active = TRUE', `id=${id}`);
     
@@ -68,7 +67,8 @@ export class PrismaUserService {
     
     const user = await prisma.user.findFirst({
       where: { 
-        email,
+        // Case-insensitive, matching the old MySQL collation behaviour.
+        email: { equals: email, mode: 'insensitive' },
         isActive: true
       }
     });
@@ -124,7 +124,7 @@ export class PrismaUserService {
     };
   }
 
-  // Create new user in MySQL database
+  // Create new user in the database
   static async create(data: CreateUserRequest): Promise<User> {
     this.logDatabaseOperation('INSERT INTO users (email, name, password, role, admin_id) VALUES (?, ?, ?, ?, ?)', 
       `${data.email} (${data.role})`);
@@ -158,7 +158,7 @@ export class PrismaUserService {
     };
   }
 
-  // Update user in MySQL database
+  // Update user in the database
   static async update(id: string, data: UpdateUserRequest): Promise<User | null> {
     const updateFields = Object.keys(data).join(', ');
     this.logDatabaseOperation('UPDATE users SET updated_at = NOW() WHERE id = ?', `id=${id}, fields=[${updateFields}]`);

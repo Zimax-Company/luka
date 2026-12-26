@@ -9,9 +9,11 @@ Configuration is centralized in [`src/lib/env.ts`](./src/lib/env.ts), which
 exposes a typed `env` object. The database URL is resolved in this order:
 
 1. If `DATABASE_URL` is set, use it directly.
-2. Otherwise build it from the component vars: `DB_USER`, `DB_PASSWORD`,
-   `DB_HOST`, `DB_NAME`, `DB_PORT` (defaults to `3306`).
-3. Otherwise fall back to `mysql://root:password@localhost:3306/luka_categories`.
+2. Otherwise build a `postgresql://` URL from the component vars: `DB_USER`,
+   `DB_PASSWORD`, `DB_HOST`, `DB_NAME`, `DB_PORT` (defaults to `5432`).
+3. Otherwise fall back to `postgresql://luka_user:luka_password@localhost:5434/luka`.
+
+The Prisma CLI (`migrate`, `studio`) reads only `DATABASE_URL`, from `.env`.
 
 It also derives `IS_PRODUCTION` / `IS_DEVELOPMENT` from `NODE_ENV` and exposes
 `env.validate()`, which logs the resolved config on the server in development.
@@ -25,8 +27,9 @@ Vercel → `production`. You normally do not set it by hand.
 
 | Variable | Purpose | Example |
 |----------|---------|---------|
-| `DATABASE_URL` | Full MySQL connection string (preferred) | `mysql://root:password@localhost:3306/luka_categories` |
-| `DB_USER` / `DB_PASSWORD` / `DB_HOST` / `DB_NAME` / `DB_PORT` | Components used to build `DATABASE_URL` when it isn't set directly | `luka_user` / `luka_password` / `mysql` / `luka_categories` / `3306` |
+| `DATABASE_URL` | Postgres connection string (set by the Prisma Postgres integration on Vercel) | `postgresql://luka_user:luka_password@localhost:5434/luka` |
+| `DB_USER` / `DB_PASSWORD` / `DB_HOST` / `DB_NAME` / `DB_PORT` | Legacy components used to build `DATABASE_URL` when it isn't set | `luka_user` / `luka_password` / `localhost` / `luka` / `5432` |
+| `MYSQL_URL` | Only for the one-off `scripts/migrate-mysql-to-postgres.ts` | `mysql://user:pass@host:3306/luka_categories` |
 | `NODE_ENV` | Environment mode (auto-set) | `development` / `production` |
 | `NEXT_PUBLIC_APP_URL` | Browser-accessible app URL | `http://localhost:3000` |
 
@@ -34,12 +37,11 @@ Vercel → `production`. You normally do not set it by hand.
 
 | Variable | Purpose |
 |----------|---------|
-| `MYSQL_ROOT_PASSWORD` | MySQL root password |
-| `MYSQL_DATABASE` | Database created on first boot |
-| `MYSQL_USER` / `MYSQL_PASSWORD` | Application DB user |
-| `MYSQL_PORT` | Host port mapped to MySQL |
+| `POSTGRES_DB` | Database created on first boot |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` | Application DB user |
+| `POSTGRES_PORT` | Host port mapped to Postgres (default `5434`) |
 | `APP_DEV_PORT` / `APP_PROD_PORT` | Host ports for the dev / prod app services |
-| `MYSQL_CONTAINER_NAME` / `APP_CONTAINER_NAME` | Container names |
+| `POSTGRES_CONTAINER_NAME` / `APP_CONTAINER_NAME` | Container names |
 
 ## `.env` files
 
@@ -69,16 +71,16 @@ npm run dev                     # http://localhost:3000
 `docker compose` reads `.env`. Create it from the template first:
 
 ```bash
-cp .env.example .env            # then fill in MYSQL_* / ports / DATABASE_URL
-docker compose up app-dev mysql # dev, with hot reload
+cp .env.example .env               # then fill in POSTGRES_* / ports / DATABASE_URL
+docker compose up app-dev postgres # dev, with hot reload
 docker compose logs -f app-dev
 docker compose down
 ```
 
-A fresh MySQL container starts empty — run migrations once it's up:
+A fresh Postgres container starts empty. Run migrations once it's up:
 
 ```bash
-docker compose exec app-dev npx tsx migrate.ts migrate
+docker compose exec app-dev npx prisma migrate deploy
 ```
 
 See [MIGRATIONS.md](./MIGRATIONS.md).
@@ -93,6 +95,6 @@ printenv | grep -E 'DATABASE|NODE_ENV'
 ## Vercel
 
 Set production env vars in the Vercel dashboard (Settings → Environment
-Variables) or via `vercel env add <NAME>`. At minimum set `DATABASE_URL` (or the
-`DB_*` component set). `NODE_ENV` is already pinned to `production` by
+Variables) or via `vercel env add <NAME>`. `DATABASE_URL` comes from the Prisma
+Postgres integration. `NODE_ENV` is already pinned to `production` by
 `vercel.json`, so you don't need to add it. See [DEPLOYMENT.md](./DEPLOYMENT.md).

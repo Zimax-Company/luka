@@ -8,23 +8,24 @@ const constructDatabaseUrl = () => {
     return process.env.DATABASE_URL;
   }
   
-  // Check if individual database components are provided (Vercel setup)
+  // Otherwise compose it from individual components (legacy setup). On Vercel the
+  // Prisma Postgres integration sets DATABASE_URL directly, so this is rarely used.
   const dbUser = process.env.DB_USER;
   const dbPassword = process.env.DB_PASSWORD;
   const dbHost = process.env.DB_HOST;
   const dbName = process.env.DB_NAME;
-  const dbPort = process.env.DB_PORT || "3306";
+  const dbPort = process.env.DB_PORT || "5432";
   
   if (dbUser && dbPassword && dbHost && dbName) {
     // URL-encode user & password so special characters (@ : / ? # etc.) don't
     // corrupt the connection string / cause spurious auth failures.
     const u = encodeURIComponent(dbUser);
     const p = encodeURIComponent(dbPassword);
-    return `mysql://${u}:${p}@${dbHost}:${dbPort}/${dbName}`;
+    return `postgresql://${u}:${p}@${dbHost}:${dbPort}/${dbName}`;
   }
   
   // Fallback to default for development
-  return "mysql://root:password@localhost:3306/luka_categories";
+  return "postgresql://luka_user:luka_password@localhost:5434/luka";
 };
 
 export const env = {
@@ -36,7 +37,7 @@ export const env = {
   DB_PASSWORD: process.env.DB_PASSWORD,
   DB_HOST: process.env.DB_HOST,
   DB_NAME: process.env.DB_NAME,
-  DB_PORT: process.env.DB_PORT || "3306",
+  DB_PORT: process.env.DB_PORT || "5432",
   
   // Environment
   NODE_ENV: process.env.NODE_ENV || "development",

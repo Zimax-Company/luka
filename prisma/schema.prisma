@@ -10,7 +10,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -185,9 +185,9 @@ model Category {
 
   @@unique([accountId, name, type], name: "unique_account_name_type")
   @@index([accountId], name: "idx_categories_account_id")
-  @@index([type], name: "idx_type")
-  @@index([name], name: "idx_name")
-  @@index([createdAt], name: "idx_created_at")
+  @@index([type], name: "idx_categories_type")
+  @@index([name], name: "idx_categories_name")
+  @@index([createdAt], name: "idx_categories_created_at")
   @@map("categories")
 }
 
@@ -207,10 +207,10 @@ model Entry {
   items      EntryItem[]
 
   @@index([accountId], name: "idx_transactions_account_id")
-  @@index([date], name: "idx_date")
-  @@index([categoryId], name: "idx_category")
-  @@index([amount], name: "idx_amount")
-  @@index([createdAt], name: "idx_created_at")
+  @@index([date], name: "idx_entries_date")
+  @@index([categoryId], name: "idx_entries_category")
+  @@index([amount], name: "idx_entries_amount")
+  @@index([createdAt], name: "idx_entries_created_at")
   @@map("entries")
 }
 

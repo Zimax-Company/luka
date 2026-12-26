@@ -43,24 +43,22 @@ vercel logs       # view logs
 
 Set these in the Vercel dashboard (see [ENVIRONMENT.md](./ENVIRONMENT.md)):
 
-- **`DATABASE_URL`** — or the `DB_USER` / `DB_PASSWORD` / `DB_HOST` / `DB_NAME` /
-  `DB_PORT` component set (`src/lib/env.ts` will assemble the URL).
+- **`DATABASE_URL`**: set automatically when the Prisma Postgres integration is
+  connected to the project. The build uses it to run `prisma migrate deploy`.
 - **`NEXT_PUBLIC_APP_URL`** *(optional)* — your deployed URL,
   e.g. `https://<your-app>.vercel.app`.
 - `NODE_ENV` is already set by `vercel.json` — no need to add it.
 
-> `.env.production` ships a dummy `DATABASE_URL` so the build's `prisma generate`
-> step succeeds without a live database. The real value is read from Vercel env
-> at runtime.
+> The build needs a reachable database because it runs `prisma migrate deploy`.
+> On Vercel, the integration's `DATABASE_URL` provides it.
 
 ### After deploying
 
-Run migrations against the deployed database (see [MIGRATIONS.md](./MIGRATIONS.md)):
+Migrations have already run as part of the build (see [MIGRATIONS.md](./MIGRATIONS.md)).
+Smoke-test the API:
 
 ```bash
-curl -X POST https://<your-app>/api/migrate     # run pending migrations
-curl https://<your-app>/api/migrate             # verify status
-curl https://<your-app>/api/categories          # smoke-test the API
+curl https://<your-app>/api/hello
 ```
 
 ## Docker
@@ -72,14 +70,14 @@ docker build -t luka-app:prod .
 docker run -d -p 3001:3000 --name luka-prod --env-file .env.production luka-app:prod
 ```
 
-Or with Compose (brings up the app plus a MySQL service):
+Or with Compose (brings up the app plus a Postgres service):
 
 ```bash
-docker compose up app-prod mysql
+docker compose up app-prod postgres
 ```
 
-A fresh MySQL container starts empty — run migrations once it's up
-(`docker compose exec app-dev npx tsx migrate.ts migrate`).
+A fresh Postgres container starts empty. Run migrations once it's up
+(`docker compose exec app-dev npx prisma migrate deploy`).
 
 ## Pre-deploy checklist
 
@@ -89,4 +87,4 @@ A fresh MySQL container starts empty — run migrations once it's up
 - [ ] `vercel.json`, `package.json`, `tsconfig.json` present and correct
 - [ ] `.gitignore` excludes `.env*` (except `.env.example`) and `.next`
 - [ ] Production env vars set in Vercel
-- [ ] After first deploy: run `POST /api/migrate`, then verify `GET /api/migrate`
+- [ ] New migrations committed under `prisma/migrations/` (the build applies them)

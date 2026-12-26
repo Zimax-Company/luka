@@ -19,10 +19,10 @@ is progressively adding automation so the ledger largely fills itself.
 
 | Surface | Stack | Distribution |
 |---|---|---|
-| Web app | Next.js 16 (App Router), TypeScript, Tailwind, Prisma, MySQL | Vercel → `https://luka-18dx.vercel.app` (repo `Zimax-Company/luka`) |
+| Web app | Next.js 16 (App Router), TypeScript, Tailwind, Prisma, Postgres (Prisma Postgres) | Vercel → `https://luka-18dx.vercel.app` (repo `Zimax-Company/luka`) |
 | Mobile app | React Native 0.86 (Android), TypeScript, React Navigation, TanStack Query v5, AsyncStorage | Sideloaded release APK (points at the Vercel API); dev build → localhost |
 
-Both surfaces talk to the same Next.js API (`/api/*`) backed by one MySQL
+Both surfaces talk to the same Next.js API (`/api/*`) backed by one Postgres
 database (AWS RDS in prod).
 
 ---
@@ -50,8 +50,8 @@ database (AWS RDS in prod).
 
 ## 3. Data model
 
-MySQL tables (Prisma models in `prisma/schema.prisma`). All created/altered
-exclusively through the [migration framework](#71-database-migrations-auto-run).
+Postgres tables (Prisma models in `prisma/schema.prisma`). All created/altered
+exclusively through [Prisma Migrate](#71-database-migrations-auto-run).
 
 | Table | Purpose | Key fields |
 |---|---|---|
@@ -70,7 +70,7 @@ exclusively through the [migration framework](#71-database-migrations-auto-run).
 | `transfers` | Handle-addressed postings between accounts. | `fromAccountId`, `toAccountId`, `amount`, `status`, `fromEntryId`, `toEntryId` |
 | `recurring_templates` | Scheduled entries. | `accountId`, `categoryId`, `cadence`, `nextRunOn`, `autoPost` |
 | `draft_entries` | Review-inbox items awaiting confirmation. | `accountId`, `categoryId?`, `source`, `status`, `fingerprint` |
-| `migrations` | Migration tracking (id + batch). | — |
+| `_prisma_migrations` | Prisma Migrate history. | — |
 
 ---
 
@@ -222,14 +222,13 @@ The runway for all future capture features.
 ## 7. Cross-cutting engineering
 
 ### 7.1 Database migrations (auto-run) ✅
-Laravel-style framework in `src/lib/migrations.ts` — an ordered `MIGRATIONS[]` of
-`{ id, description, up, down }` using guarded, idempotent raw SQL; tracked in the
-`migrations` table. **No manual migrations.** `src/instrumentation.ts` runs all
-pending migrations on each deployment's first server boot (server-global advisory
-lock, `INSERT IGNORE`, `createPrismaClient`). CLI (`migrate.ts` / `npm run migrate:*`)
-and `/api/migrate` (status/run) remain for inspection. Current head: **018**.
-**To change schema:** edit `schema.prisma`, add the next `NNN_*` migration entry,
-`prisma generate` — it applies automatically on deploy.
+Prisma Migrate. History lives in `prisma/migrations/`; `0_init` is the Postgres
+baseline from the MySQL→Postgres move (the old code-defined MySQL framework, up
+to migration 024, was retired with it). **No manual migrations.** `npm run build`
+runs `prisma migrate deploy` before `next build`, so every Vercel deploy applies
+pending migrations, and a failed migration fails the deploy.
+**To change schema:** edit `schema.prisma`, run `npx prisma migrate dev --name <x>`,
+and commit the generated folder. See `MIGRATIONS.md`.
 
 ### 7.2 Offline & sync
 See [§5.4](#54-offline-mode-mobile-). Reads served from persisted cache; writes
@@ -267,8 +266,7 @@ Auth headers (`x-user-id`, `x-user-email`) required on all except `/auth/login`.
 - **Devices (push):** `POST /devices`, `DELETE /devices`
 - **Billing/audit:** `GET /subscription`, `GET /audit`
 - **Users:** `GET/POST /users`, `GET/PUT/DELETE /users/[id]`
-- **Ops:** `GET /migrate`, `POST /migrate`, `POST /migrate/rollback`,
-  `GET/POST /cron/run-schedules`
+- **Ops:** `GET/POST /cron/run-schedules`
 
 ---
 
@@ -315,7 +313,6 @@ open-banking / cloud OCR / LLM usage.
   totals).
 - **Handle backfill** — auto-generated handles can collide on legacy data (suffixed
   `_<id4>`); admins can rename.
-- **`deploy-schema` route** — legacy, unused; still uses bare `new PrismaClient()`.
 - **Dev-only React warning** ("Cannot update a component…") in Metro debug builds;
   stripped from release.
 
@@ -326,8 +323,8 @@ open-banking / cloud OCR / LLM usage.
 When you add or change a feature:
 1. Update the relevant [Feature catalogue](#5-feature-catalogue) entry (or add one)
    and its **status**.
-2. If the schema changed: add the migration entry, update [§3 Data model](#3-data-model)
-   and bump the migration head in [§7.1](#71-database-migrations-auto-run).
+2. If the schema changed: commit the `prisma migrate dev` migration and update
+   [§3 Data model](#3-data-model).
 3. If endpoints changed: update [§8 API reference](#8-api-reference-by-area).
 4. If it advances the roadmap: move the item's status in [§9 Roadmap](#9-roadmap).
 5. Bump **Doc version** + **Last updated** at the top and add a changelog line below.

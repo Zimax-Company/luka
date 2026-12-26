@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
         DB_PORT: env.DB_PORT || 'not set',
         DB_PASSWORD: env.DB_PASSWORD ? '***' : 'not set'
       },
-      databaseUrl: env.DATABASE_URL ? 'mysql://***:***@' + env.DATABASE_URL.split('@')[1] : 'not configured',
+      databaseUrl: env.DATABASE_URL ? env.DATABASE_URL.split('://')[0] + '://***:***@' + env.DATABASE_URL.split('@')[1] : 'not configured',
       fullDatabaseUrl: env.DATABASE_URL // Include full URL for debugging (be careful in production)
     },
     rawEnvironment: {

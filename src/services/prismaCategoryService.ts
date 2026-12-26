@@ -7,13 +7,11 @@ export class PrismaCategoryService {
   
   private static logDatabaseOperation(operation: string, details?: string) {
     console.log(`🗄️  DATABASE OPERATION: ${operation}`);
-    console.log(`📊 MySQL Database: luka_categories@localhost:3306`);
-    console.log(`🔗 Connection: luka_user@mysql:3306/luka_categories`);
     if (details) console.log(`📋 Details: ${details}`);
     console.log('────────────────────────────────────────');
   }
 
-  // Get all categories from MySQL database
+  // Get all categories from the database
   static async getAll(): Promise<Category[]> {
     this.logDatabaseOperation('SELECT * FROM categories ORDER BY type ASC, name ASC');
     
@@ -35,7 +33,7 @@ export class PrismaCategoryService {
     }));
   }
 
-  // Get category by ID from MySQL database
+  // Get category by ID from the database
   static async getById(id: string): Promise<Category | null> {
     this.logDatabaseOperation('SELECT * FROM categories WHERE id = ?', `id=${id}`);
     
@@ -59,7 +57,7 @@ export class PrismaCategoryService {
     }
   }
 
-  // Create new category in MySQL database
+  // Create new category in the database
   static async create(data: CreateCategoryRequest): Promise<Category> {
     this.logDatabaseOperation('INSERT INTO categories (account_id, name, type, created_at, updated_at) VALUES (?, ?, ?, NOW(), NOW())', `${data.name} (${data.type}) for account ${data.accountId}`);
     
@@ -83,7 +81,7 @@ export class PrismaCategoryService {
     };
   }
 
-  // Update category in MySQL database
+  // Update category in the database
   static async update(id: string, data: Partial<{ name: string; type: 'INCOME' | 'EXPENSE' }>): Promise<Category | null> {
     const updateFields = Object.keys(data).join(', ');
     this.logDatabaseOperation('UPDATE categories SET updated_at = NOW() WHERE id = ?', `id=${id}, fields=[${updateFields}]`);
@@ -110,7 +108,7 @@ export class PrismaCategoryService {
     }
   }
 
-  // Delete category from MySQL database
+  // Delete category from the database
   static async delete(id: string): Promise<void> {
     this.logDatabaseOperation('DELETE FROM categories WHERE id = ?', `id=${id}`);
     
@@ -124,7 +122,7 @@ export class PrismaCategoryService {
     }
   }
 
-  // Get categories by type from MySQL database
+  // Get categories by type from the database
   static async getByType(type: 'INCOME' | 'EXPENSE'): Promise<Category[]> {
     this.logDatabaseOperation('SELECT * FROM categories WHERE type = ? ORDER BY name ASC', `type=${type}`);
     

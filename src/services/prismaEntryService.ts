@@ -8,13 +8,11 @@ export class PrismaEntryService {
 
   private static logDatabaseOperation(operation: string, details?: string) {
     console.log(`🗄️  DATABASE OPERATION: ${operation}`);
-    console.log(`📊 MySQL Database: luka_categories@localhost:3306`);
-    console.log(`🔗 Connection: luka_user@mysql:3306/luka_categories`);
     if (details) console.log(`📋 Details: ${details}`);
     console.log('────────────────────────────────────────');
   }
 
-  // Get all entries with category details from MySQL database
+  // Get all entries with category details from the database
   static async getAll(): Promise<EntryWithCategory[]> {
     this.logDatabaseOperation('SELECT t.*, c.name as category_name, c.type as category_type FROM entries t JOIN categories c ON t.category_id = c.id ORDER BY t.date DESC');
 
@@ -46,7 +44,7 @@ export class PrismaEntryService {
     }));
   }
 
-  // Get entry by ID from MySQL database
+  // Get entry by ID from the database
   static async getById(id: string): Promise<EntryWithCategory | null> {
     this.logDatabaseOperation('SELECT t.*, c.name as category_name, c.type as category_type FROM entries t JOIN categories c ON t.category_id = c.id WHERE t.id = ?', `id=${id}`);
 
@@ -80,7 +78,7 @@ export class PrismaEntryService {
     }
   }
 
-  // Create new entry in MySQL database
+  // Create new entry in the database
   static async create(data: CreateEntryRequest): Promise<EntryWithCategory> {
     this.logDatabaseOperation('INSERT INTO entries (amount, note, date, category_id, created_at, updated_at) VALUES (?, ?, ?, ?, NOW(), NOW())', `₦${data.amount} - ${data.note} (category_id=${data.categoryId})`);
 

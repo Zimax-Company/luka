@@ -3,13 +3,13 @@
 A personal finance manager built with Next.js. Track income and expense
 **transactions** across multiple **accounts**, organize them with
 **categories**, manage **users** with role-based access, and view **reports** —
-all backed by a REST API and a MySQL database.
+all backed by a REST API and a Postgres database.
 
 ## Tech stack
 
 - **Next.js 16** (App Router) + **React 19** + **TypeScript**
-- **MySQL** via **Prisma** (`@prisma/client`) for queries
-- A code-defined migration system (see [MIGRATIONS.md](./MIGRATIONS.md))
+- **Postgres** (Prisma Postgres on Vercel) via **Prisma** (`@prisma/client`)
+- Prisma Migrate, applied automatically on build (see [MIGRATIONS.md](./MIGRATIONS.md))
 - **Tailwind CSS** + Radix UI + Recharts
 - Docker for local development; Vercel for deployment
 
@@ -17,15 +17,17 @@ all backed by a REST API and a MySQL database.
 
 ```bash
 cp .env.example .env.local      # set DATABASE_URL + NEXT_PUBLIC_APP_URL
+cp .env.example .env            # Prisma CLI reads .env
+docker compose up -d postgres   # local Postgres on :5434
 npm install
-npm run migrate:run             # create tables (needs a reachable MySQL)
+npx prisma migrate deploy       # create tables
 npm run dev                     # http://localhost:3000
 ```
 
 Prefer Docker? See [ENVIRONMENT.md](./ENVIRONMENT.md#docker).
 
-Default admin login (seeded by the users migration): `admin@example.com` /
-`admin123` — **change this before any real use.**
+Note: the old MySQL migrations seeded an `admin@example.com` / `admin123` login.
+A fresh Postgres database has no users.
 
 ## Pages
 
@@ -44,7 +46,7 @@ Base path `/api`. Resources:
 | Accounts | `GET/POST /api/accounts`, `GET/PUT/DELETE /api/accounts/{id}` |
 | Users | `GET/POST /api/users`, `GET/PUT/DELETE /api/users/{id}` |
 | Reports | `GET /api/reports/summary` |
-| Ops | `GET/POST /api/migrate`, `POST /api/migrate/rollback`, `GET /api/env-check`, `GET /api/hello` |
+| Ops | `GET /api/env-check`, `GET /api/hello` |
 
 See [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) for request/response details
 (Categories is fully documented; other resources follow the same conventions).
@@ -54,7 +56,7 @@ See [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) for request/response details
 - [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) — REST API reference
 - [ENVIRONMENT.md](./ENVIRONMENT.md) — env vars, `.env` files, local & Docker setup
 - [DEPLOYMENT.md](./DEPLOYMENT.md) — Vercel and Docker deployment
-- [MIGRATIONS.md](./MIGRATIONS.md) — database migration system
+- [MIGRATIONS.md](./MIGRATIONS.md) — database, Prisma Migrate, MySQL→Postgres cutover
 
 ## Project structure
 
@@ -67,19 +69,19 @@ src/
   components/        # React UI components (+ ui/ primitives)
   contexts/          # AuthContext
   services/          # Prisma-backed data services (account, category, transaction, user)
-  lib/               # env, prisma client, migrations runner, utils
+  lib/               # env, prisma client, utils
   types/             # shared TypeScript types
-prisma/              # schema.prisma (query models) + seed.ts
-migrate.ts           # migration CLI
+prisma/              # schema.prisma, migrations/, seed.ts
+scripts/             # one-off scripts (MySQL → Postgres data copy)
 ```
 
 ## Common scripts
 
 ```bash
 npm run dev            # start dev server
-npm run build          # prisma generate && next build
+npm run build          # prisma generate && prisma migrate deploy && next build
 npm start              # start production server
 npm run lint           # eslint
-npm run migrate:status # migration status (see MIGRATIONS.md)
+npm run db:migrate:status # migration status (see MIGRATIONS.md)
 npm run db:seed        # seed data (prisma/seed.ts)
 ```

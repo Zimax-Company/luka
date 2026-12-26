@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
     // Normal path: authenticate against the DB.
     if (adminCount > 0) {
       const user = email
-        ? await prisma.backofficeUser.findFirst({ where: { email, isActive: true } })
+        ? await prisma.backofficeUser.findFirst({ where: { email: { equals: email, mode: 'insensitive' }, isActive: true } })
         : null;
       if (!user || !password || !verifyPassword(password, user.password)) {
         return NextResponse.json({ success: false, error: 'Invalid credentials' }, { status: 401 });

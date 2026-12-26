@@ -5,7 +5,7 @@ import { getActor } from '@/lib/actor';
 import { recordAudit } from '@/lib/audit';
 import { getAccessibleAccountIds, scopeByAccount, canAccessAccount } from '@/lib/access';
 
-// Always use database service (we have MySQL running)
+// Always use database service (Postgres via Prisma)
 function getCategoryService() {
   return PrismaCategoryService;
 }

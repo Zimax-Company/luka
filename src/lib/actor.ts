@@ -21,7 +21,7 @@ export async function getActor(request: NextRequest): Promise<Actor | null> {
     const user = id
       ? await prisma.user.findUnique({ where: { id } })
       : email
-        ? await prisma.user.findUnique({ where: { email } })
+        ? await prisma.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } } })
         : null;
     if (!user) return null;
     return {
