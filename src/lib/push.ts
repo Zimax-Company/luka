@@ -41,16 +41,27 @@ export async function sendPushToUsers(userIds: string[], payload: PushPayload): 
 
     const rows = await prisma.deviceToken.findMany({
       where: { userId: { in: ids } },
-      select: { token: true },
+      select: { token: true, userId: true },
     });
     if (rows.length === 0) return;
+
+    // Unread in-app notifications per user (the bell count). Sent as the
+    // notification count so the launcher badge shows a number; callers create
+    // the notification rows before pushing, so this includes the new one.
+    const unread = await prisma.notification.groupBy({
+      by: ['recipientId'],
+      where: { recipientId: { in: ids }, readAt: null },
+      _count: { _all: true },
+    });
+    const unreadBy = new Map(unread.map(u => [u.recipientId, u._count._all]));
 
     const token = await accessToken(creds);
     if (!token) return;
 
     const url = `https://fcm.googleapis.com/v1/projects/${creds.projectId}/messages:send`;
     await Promise.all(
-      rows.map(async ({ token: deviceToken }) => {
+      rows.map(async ({ token: deviceToken, userId }) => {
+        const count = unreadBy.get(userId) ?? 0;
         try {
           const res = await fetch(url, {
             method: 'POST',
@@ -60,7 +71,17 @@ export async function sendPushToUsers(userIds: string[], payload: PushPayload): 
                 token: deviceToken,
                 notification: { title: payload.title, body: payload.body },
                 data: payload.data ?? {},
-                android: { priority: 'HIGH', notification: { channelId: 'luka-default' } },
+                android: {
+                  priority: 'HIGH',
+                  notification: {
+                    channelId: 'luka-default',
+                    // Monochrome status-bar icon + brand tint (the default app
+                    // icon renders as a white circle).
+                    icon: 'ic_stat_luka',
+                    color: '#17855E',
+                    ...(count > 0 ? { notificationCount: count } : {}),
+                  },
+                },
               },
             }),
           });

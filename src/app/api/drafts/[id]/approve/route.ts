@@ -48,7 +48,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       note: note ?? '',
     });
 
-    await prisma.draftEntry.update({ where: { id }, data: { status: 'APPROVED' } });
+    // Keep the final values on the draft: recurring "ask me" drafts pre-fill
+    // from the last approved amount.
+    await prisma.draftEntry.update({ where: { id }, data: { status: 'APPROVED', amount, categoryId } });
 
     recordAudit(actor, 'CREATE', 'entry', entry.id, `Approved draft ${Number(amount)} · ${entry.category?.name ?? ''}`);
     void notifyEntryChange(actor, 'CREATE', entry as never);

@@ -9,6 +9,24 @@ import { sendPushToUsers } from '@/lib/push';
 
 const prisma = createPrismaClient();
 
+// For "ask me" templates (no fixed amount): pre-fill the draft with what was
+// paid last time, so the user only edits it if it changed. Prefers the last
+// approved draft from this template, then the latest entry in the category.
+async function lastAmountFor(t: { id: string; accountId: string; categoryId: string }): Promise<number | null> {
+  const lastDraft = await prisma.draftEntry.findFirst({
+    where: { templateId: t.id, status: 'APPROVED', amount: { not: null } },
+    orderBy: [{ date: 'desc' }, { updatedAt: 'desc' }],
+    select: { amount: true },
+  });
+  if (lastDraft?.amount != null) return Number(lastDraft.amount);
+  const lastEntry = await prisma.entry.findFirst({
+    where: { accountId: t.accountId, categoryId: t.categoryId },
+    orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+    select: { amount: true },
+  });
+  return lastEntry ? Number(lastEntry.amount) : null;
+}
+
 function authorized(request: NextRequest): boolean {
   const secret = process.env.CRON_SECRET;
   if (!secret) return true; // local/dev: no secret configured
@@ -58,9 +76,11 @@ async function run() {
       continue;
     }
 
-    // Draft into the inbox (dedup by fingerprint).
+    // Draft into the inbox (dedup by fingerprint — on the template's own amount,
+    // not the pre-fill, so retries stay idempotent).
     const fp = draftFingerprint({ accountId: t.accountId, date: dateStr, amount: amount ?? 0, note: t.note });
     if (await draftExists(t.accountId, fp)) continue;
+    const draftAmount = amount ?? (await lastAmountFor(t));
 
     await prisma.draftEntry.create({
       data: {
@@ -68,7 +88,7 @@ async function run() {
         accountId: t.accountId,
         categoryId: t.categoryId,
         type: t.type,
-        amount,
+        amount: draftAmount,
         note: t.note,
         date: runDate,
         source: 'RECURRING',
