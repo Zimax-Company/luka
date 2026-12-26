@@ -68,8 +68,12 @@ export default async function DownloadPage() {
           <ol className="mt-2 list-decimal space-y-1 pl-5">
             <li>Open the downloaded <span className="font-mono">luka.apk</span>.</li>
             <li>If asked, allow your browser to install unknown apps.</li>
-            <li>Tap <strong>Install</strong> (or <strong>Update</strong> if Luka is already installed). Your data stays.</li>
+            <li>Tap <strong>Install</strong>.</li>
           </ol>
+          <p className="mt-4 rounded-lg bg-amber-50 dark:bg-amber-950 p-3 text-amber-900 dark:text-amber-200">
+            Installed Luka before 26 Dec 2026? Uninstall it first, then install this version (one time only).
+            Your data is kept on the server; just sign in again.
+          </p>
         </div>
       </div>
     </main>
